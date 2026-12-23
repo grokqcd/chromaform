@@ -2,7 +2,8 @@
 Automatic installation of JLab's chroma and redstar packages.
 
 For the local `--devel-pfaffian` stack, see the [Pfaffian map and contraction
-walkthrough](PFAFFIAN.md).
+walkthrough](PFAFFIAN.md), [shared meson timing results](PFAFFIAN.md#sharing-work-across-correlators)
+and [recurrence experiments](src/redstar-devel-pfaffian/docs/pfaffian_recurrence.md).
 
 ## Brochure:
 

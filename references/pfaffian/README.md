@@ -28,7 +28,17 @@ From this directory, verify the copies with `shasum -a 256 -c SHA256SUMS`.
 Use `tar tf arXiv-2411.10395v1.tar` to list an archive. The paper archives
 are reference materials and are never loaded by either evaluator.
 
-## Current workspace snapshot
+## Shared schedule, 23 December 2026
+
+The [Redstar distribution](2026-12-23/redstar-pfaffian-schedule.tar.gz)
+and [DataLib distribution](2026-12-23/datalib-pfaffian-schedule.tar.gz)
+include the shared meson schedule from Redstar `05589c4` and DataLib
+`e0605a8`. The Redstar archive includes the scheduling and recurrence
+guides, two algebra checks and the projected a1 forecast script. Run
+`shasum -a 256 -c SHA256SUMS` inside [the dated folder](2026-12-23/).
+These archives and the earlier recovered materials are local files.
+
+## Earlier workspace snapshot, 22 December 2026
 
 The [Redstar distribution](current/redstar-10.2.tar.gz) and
 [DataLib distribution](current/datalib-0.1.tar.gz) contain the shared

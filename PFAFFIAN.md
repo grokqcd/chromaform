@@ -5,6 +5,61 @@ It follows a nucleon term and a ππN term through the compiler and explains how
 to read the indices and signs. The [recovered archives and Git bundles](references/pfaffian/README.md)
 are here alongside the three working source trees.
 
+## Sharing work across correlators
+
+The [scheduling walkthrough](src/redstar-devel-pfaffian/docs/pfaffian_scheduling.md)
+traces the graph algorithm through the active Redstar sources and the
+[new DataLib schedule](src/datalib-devel-datalib-reorg/include/datalib/superb/pfaffian_meson_batch.h).
+Use `redstar_pfaffian_npt --shared-mesons pfaff.ini.xml pfaff.out.xml` for
+pure meson maps with one common time window. The option requires a fresh
+output database and report. The ordinary command and Chroma retain
+per-key evaluation. The map format stays at version 2.
+
+Both modes passed all 656 complex comparisons against the saved Kanoni
+Wick databases. Each time below covers the **whole matrix** in one CPU
+run, including map loading, planning, tensor I/O and SDB output. The
+timings exclude generation of the input maps and the Wick reference.
+
+| Three-pion block | Per-key mode | Shared mode | Traces per slice, before → after | Shared peak path payload | Max absolute error vs Wick |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 000_T1pM | [101.83 s](build/pfaffian/study/per-key/000_T1pM/pfaff.log) | [19.35 s](build/pfaffian/study/grouped/000_T1pM/pfaff.log) | 188,004 → 72,481 | 33.42 MiB | [1.286 × 10⁻¹³](build/pfaffian/study/grouped/000_T1pM/comparison/comparison.json) |
+| 001_A2M | [10.37 s](build/pfaffian/study/per-key/001_A2M/pfaff.log) | [6.84 s](build/pfaffian/study/grouped/001_A2M/pfaff.log) | 23,349 → 21,465 | 23.24 MiB | [1.137 × 10⁻¹²](build/pfaffian/study/grouped/001_A2M/comparison/comparison.json) |
+
+The two schedules for exactly the same shared rest-frame paths require
+7,514 live matrix slots in first-seen order and 1,369 when grouped.
+Both release each slot at last use. Peak process RSS for the whole
+shared run was 1,537 MiB. The 64 MiB path budget covers only matrices.
+The [nucleon control](build/pfaffian/study/nucleons/comparison/comparison.json)
+again passed 448 samples. These timings are single observations.
+
+### Recurrence and sampling experiments
+
+The [study](src/redstar-devel-pfaffian/docs/pfaffian_recurrence.md)
+derives the anchored cycle sum, the exterior product for nuclei and
+the conditions for unbiased sampling with shared temporaries. It
+includes scripts for 108 exact meson checks and nine synthetic baryon
+exchange checks. The [projected a1 estimate](build/pfaffian/study/forecast.log)
+predicts 18.413 GiB on disk for the supplied 484-key v2 map. The
+43-key probe avoided writing the complete file. Its a0 control matched
+the full 1,521-key map's term histograms and byte count. The next
+experiment is to factor endpoint expansions before forming the Cartesian
+product. Lang sampling and production nuclear contractions remain open.
+
+### Local Git checkpoints, 23 December 2026
+
+| Repository | Branch | Initial checkpoint | Shared schedule and tests |
+| --- | --- | --- | --- |
+| chromaform | main | `b357e43` | This guide |
+| Redstar | rge/devel-pfaffian | `39e8320` | `05589c4` |
+| DataLib | rge/devel-datalib-reorg | `cd310e5` | `e0605a8` |
+| Chroma | rge/devel-datalib-reorg | `d9b4552c2` | Unchanged |
+
+These are separate local repositories. The [source archives](references/pfaffian/README.md)
+and numerical logs are local workspace artifacts. The [Redstar checks](build/pfaffian/study/redstar-check.log)
+passed 3/3. [DataLib](build/pfaffian/study/datalib-check.log) passed
+11/12 including the Pfaffian probe, with the same legacy byte-comparison
+failure described below.
+
 ## Nucleon reuse and the a1 three-pion example
 
 The [derivation and commands](src/redstar-devel-pfaffian/docs/pfaffian_reductions.md)
@@ -135,7 +190,7 @@ DataLib reorganization dependencies. The original Redstar installation
 has its own prefix. The moved Redstar checkout's nested `build/` contains
 historical runs and old paths. Current executables live under the outer
 `install/`. The three projects have separate Git repositories under `src/`.
-Use these local sources together, including their working-tree changes.
+Use the matching local Git checkpoints above together.
 
 For incremental builds after editing the sources, use the existing
 configured build trees from the workspace root.
