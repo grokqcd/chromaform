@@ -1,0 +1,208 @@
+# Evaluate Wick Graph as Pfaffian
+
+Start with the [map construction walkthrough](src/redstar-devel-pfaffian/docs/corr_pfaffian.md).
+It follows a nucleon term and a ππN term through the compiler and explains how
+to read the indices and signs. The [recovered archives and Git bundles](references/pfaffian/README.md)
+are here alongside the three working source trees.
+
+## Nucleon reuse and the a1 three-pion example
+
+The [derivation and commands](src/redstar-devel-pfaffian/docs/pfaffian_reductions.md)
+cover both the [transformed sink cache](src/datalib-devel-datalib-reorg/include/datalib/superb/pfaffian_baryon_cache.h)
+and the [meson trace polynomial](src/datalib-devel-datalib-reorg/include/datalib/superb/pfaffian_sum.h).
+For the first diagonal of 000_G1g, the [one-key walkthrough](build/pfaffian/nucleon/README.md)
+shows both signed terms. The current kernel shares the three matrix
+multiplications across allowed source permutations.
+
+Across the 8 × 8 nucleon block, [Redstar](build/pfaffian/reuse/verified-nucleons/pfaff.log)
+and [Chroma](build/chroma-pfaffian-runs/new-nucleons/pfaffian.log) each built
+56 transformed sinks and recorded 392 hits. Each build applies three
+perambulators. The [before and after comparison](build/pfaffian/reuse/single-nucleons/vs-baseline/comparison.json)
+found zero numerical change across all 448 samples.
+
+The first three-pion diagonal at rest has 77,568 allowed determinant
+permutations. With [separate u,d labels](build/pfaffian/reuse/a1-ud/pfaff.log),
+19,392 products of traces remain. With [light labels](build/pfaffian/reuse/verified-light/pfaff.log),
+2,580 products collect and 1,788 cancel. The remaining 792 products
+use 761 distinct traces. Both cases use U0.05 for u and d.
+
+### Comparison with Redstar Wick
+
+All 1,104 samples per engine passed on one 4³ × 16 Kanoni configuration.
+Each number below is the maximum absolute difference from Wick.
+The [verification summary](build/pfaffian/reuse/verification.json)
+also records the operation counts.
+
+| Basis | Keys | Samples | Redstar | Chroma |
+| --- | ---: | ---: | ---: | ---: |
+| 000_G1g, N × N | 64 | 448 | [4.45 × 10⁻¹⁶](build/pfaffian/reuse/verified-nucleons/comparison/comparison.json) | [4.46 × 10⁻¹⁶](build/chroma-pfaffian-runs/new-nucleons/comparison/comparison.json) |
+| 000_T1pM, 3π × 3π | 16 | 256 | [1.29 × 10⁻¹³](build/pfaffian/reuse/000_T1pM/reduced/comparison/comparison.json) | [1.29 × 10⁻¹³](build/chroma-pfaffian-runs/new-000_T1pM/comparison/comparison.json) |
+| 001_A2M, 3π × 3π | 25 | 400 | [1.25 × 10⁻¹²](build/pfaffian/reuse/001_A2M/reduced/comparison/comparison.json) | [1.25 × 10⁻¹²](build/chroma-pfaffian-runs/new-001_A2M/comparison/comparison.json) |
+
+The [independent map reader](src/redstar-devel-pfaffian/docs/a1/verify_pfaffian.py)
+checked the coefficients for [all 16 rest keys](build/pfaffian/reuse/000_T1pM/coefficients.log)
+and [all 25 moving keys](build/pfaffian/reuse/001_A2M/coefficients.log).
+The [full Roper regression](build/pfaffian/reuse/mixed-rest/comparison/comparison.json)
+and [moving Roper subset](build/pfaffian/reuse/mixed-moving/comparison/comparison.json)
+also passed after the change.
+
+## Inspect the existing rest map
+
+Run from this workspace in Bash or zsh. No numerical databases are needed.
+
+```sh
+export REDSTAR_BIN=$(echo "$PWD"/install/redstar-devel-pfaffian-*/bin)
+export DATALIB_BIN=$(echo "$PWD"/install/datalib-devel-datalib-reorg-*/bin)
+map=build/pfaffian/000_G1g/corr_pfaffian_map.bin
+"$DATALIB_BIN/view_corr_pfaffian" "$map" duuDUU
+"$DATALIB_BIN/view_corr_pfaffian" "$map" duuUdDuUdDuDUU
+```
+
+Each link below points to a fresh map built from the complete saved
+`NPointList`. The helper checked that `npoint.xml` and the embedded list in
+`graph.ini.xml` match. The two version-2 Pfaffian maps at **32³ × 16**
+contain operator coefficients and pairing instructions. The gauge field,
+elementals and propagators enter at evaluation time. Recompiling reproduced
+both maps byte for byte.
+
+| Channel | XML input | Map | Readback | Keys | Terms | Vertex records |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| 000_G1g | [Input](build/pfaffian/000_G1g/map.ini.xml) | [Binary](build/pfaffian/000_G1g/corr_pfaffian_map.bin) | [Summary](build/pfaffian/000_G1g/map.summary.md) | 144 | 3,136 | 84 |
+| 001_E1 | [Input](build/pfaffian/001_E1/map.ini.xml) | [Binary](build/pfaffian/001_E1/corr_pfaffian_map.bin) | [Summary](build/pfaffian/001_E1/map.summary.md) | 1,296 | 15,376 | 142 |
+
+## Reproduce the map
+
+```sh
+run=$(mktemp -d "$PWD/build/map.XXXXXX")
+python3 src/redstar-devel-pfaffian/docs/roper/build_pfaffian_map.py \
+  --redstar-bin "$REDSTAR_BIN" --datalib-bin "$DATALIB_BIN" \
+  --channel 000_G1g --output "$run/000_G1g"
+```
+
+The XML change is one tag. Use
+`<corr_pfaffian_bin>corr_pfaffian_map.bin</corr_pfaffian_bin>` in place of
+`corr_graph_bin`. Run `redstar_corr_graph map.ini.xml map.out.xml`.
+If both paths are supplied, `redstar_corr_graph` writes the Wick plan and
+`redstar_corr_pfaff` writes the Pfaffian plan. These entry points wrote
+identical Pfaffian bytes when given the same Pfaffian-only input.
+
+## Trace the code
+
+| Step | Source |
+| --- | --- |
+| Read v14 XML and choose output | [redstar_corr_graph.cc](src/redstar-devel-pfaffian/src/redstar_corr_graph.cc) |
+| Initialize SUNClass keys and compile ordered expressions | [buildCorrOpsMap, buildCorrQuarkExpression and buildCorrPfaffianMap](src/redstar-devel-pfaffian/lib/corr_graph_build.cc) |
+| Select flavor masks, compute signs, define records | [DataLib types and pairing rules](src/datalib-devel-datalib-reorg/include/datalib/graph/corr_pfaffian.h) |
+| Validate and serialize words and operator coefficients | [DataLib codec](src/datalib-devel-datalib-reorg/lib/corr_pfaffian.cc) and [viewer](src/datalib-devel-datalib-reorg/main/view_corr_pfaffian.cc) |
+| Read stored tensors with ColorVec | [redstar_pfaffian_npt.cc](src/redstar-devel-pfaffian/src/redstar_pfaffian_npt.cc) and [adapter](src/redstar-devel-pfaffian/src/pfaffian_colorvec.cc) |
+| Build tensors inside Chroma | [PFAFFIAN_SUPERB registration](src/chroma-devel-datalib-reorg/lib/meas/inline/hadron/inline_corr_superb_w.cc) and [adapter](src/chroma-devel-datalib-reorg/lib/meas/inline/hadron/pfaffian_superb.h) |
+| Contract both sets of tensors | [DataLib correlator sum](src/datalib-devel-datalib-reorg/include/datalib/superb/pfaffian_sum.h) and [SUPERBBLAS kernel](src/datalib-devel-datalib-reorg/include/datalib/superb/pfaffian_dense.h) |
+
+## Repeat a compact numerical experiment
+
+The prepared Kanoni data here use **4³ × 16**. The runner regenerates maps
+at that geometry and compares every complex sample with Redstar Wick.
+It retains the operator selection from L=32. The moving example takes nine
+keys and crosses the temporal boundary at `t_origin=14`. The rest example
+uses all 144. These are single-configuration software checks.
+
+```sh
+export KANONI_DATA_DIR="$PWD/../redstar_kanoni.devel/data"
+export OMP_NUM_THREADS=4 OMP_DYNAMIC=false VECLIB_MAXIMUM_THREADS=1
+red="$PWD/src/redstar-devel-pfaffian"
+exporter="$PWD/build/pfaffian/export_correlators"
+run=$(mktemp -d "$PWD/build/comparison.XXXXXX")
+python3 "$red/docs/roper/run_pfaffian.py" --moving --output "$run/moving" \
+  --redstar-bin "$REDSTAR_BIN" --dbutil "$DATALIB_BIN/dbutil" --exporter "$exporter"
+python3 src/chroma-devel-datalib-reorg/docs/run_pfaffian_superb.py \
+  --chroma "$PWD"/install/chroma-devel-datalib-reorg-*/bin/chroma \
+  --redstar "$red" --map "$run/moving/corr_pfaffian_map.bin" \
+  --database-dir "$KANONI_DATA_DIR" --t-origin 14 --output "$run/chroma" \
+  --reference "$run/moving/wick.sdb1" --input "$run/moving/roper.ini.xml" \
+  --dbutil "$DATALIB_BIN/dbutil" --exporter "$exporter"
+```
+
+The [Redstar guide](src/redstar-devel-pfaffian/docs/corr_pfaffian.md#repeat-the-roper-comparison)
+includes the exporter build command. For the rest test, drop `--moving`,
+change `--t-origin` to 0 and use fresh paths. Keep the map, Wick reference
+and compiler XML from the same run.
+
+## Build locations
+
+The [local Redstar build](do_redstar.sh) selects `--devel-pfaffian` in
+[chromaform](chromaform). This uses `src/redstar-devel-pfaffian` and the
+DataLib reorganization dependencies. The original Redstar installation
+has its own prefix. The moved Redstar checkout's nested `build/` contains
+historical runs and old paths. Current executables live under the outer
+`install/`. The three projects have separate Git repositories under `src/`.
+Use these local sources together, including their working-tree changes.
+
+For incremental builds after editing the sources, use the existing
+configured build trees from the workspace root.
+
+```sh
+make -C build/datalib-devel-datalib-reorg-serial-accelerate -j4 install
+make -C build/redstar-devel-pfaffian-* -j4 check
+make -C build/redstar-devel-pfaffian-* -j4 install
+make -C build/chroma-devel-datalib-reorg-* -j4 install
+```
+
+Rebuild the consumers after changing shared headers. Changes solely to a
+static library can require a forced relink. The CPU kernel currently
+handles smeared fields with explicit zero phasing. Pure meson correlators
+allow six mesons. Mixed terms allow one baryon pair and four mesons.
+Use a single Chroma rank. GPU and multi-rank scaling
+have not been tested.
+
+## Checks and data conventions
+
+- The [rest readback](build/pfaffian/rest/comparison/comparison.json) matched
+  Redstar Wick on 1,008 samples, maximum absolute error 5.72 × 10⁻¹³.
+  The [moving readback](build/pfaffian/moving/comparison/comparison.json)
+  matched all 63, maximum 1.28 × 10⁻¹³. The independent binary comparison
+  found all 908 rest and 32 moving vertex weights identical to Wick. The
+  [version-1 moving check](build/pfaffian/validation/comparison/comparison.json)
+  also passed. The 32³ map was [rejected](build/pfaffian/validation/wrong-volume.log)
+  against 4³ data.
+- [Redstar tests](build/pfaffian/check-nucleon.log) passed 3/3, including
+  192 fixed-index Wick comparisons, the nucleon example and explicit
+  small-tensor sums. OpenMP created the requested teams of 1, 4 and 6.
+  A clean build from the [Redstar distribution](references/pfaffian/current/redstar-10.2.tar.gz)
+  passed all three tests and reproduced the rest map byte for byte.
+- DataLib's new Pfaffian probe passed. The [full suite](build/datalib-devel-datalib-reorg-serial-accelerate/test-suite.log)
+  passed 11/12. The frozen legacy Wick graph test fails its byte comparison
+  on this Mac. The unmodified graph writer reproduced the same failure.
+  Two four-entry spin tables serialize in a different order from the
+  fixture, with unchanged canonical contents. The frozen test remains intact.
+
+### Chroma comparisons
+
+[Chroma's input guide](src/chroma-devel-datalib-reorg/docs/pfaffian-superb.md)
+shows the measurement XML. The two lookup modes choose which stored
+perambulator to read first. They share exactly the same field mask, signs and
+contraction code. When both estimates are present, finite solver precision
+can make the two sets of numbers differ. In the moving test the two Wick
+references differed by up to 1.01 × 10⁻⁵. The original and rebuilt
+`CORR_SUPERB` results were identical.
+
+| Chroma measurement | Wick reference | Samples | Maximum absolute difference |
+| --- | --- | ---: | ---: |
+| [Rest, default `redstar` lookup](build/chroma-pfaffian-runs/rest2/comparison/comparison.json) | Redstar, reversed record with γ₅ hermiticity | 1,008 | 5.72 × 10⁻¹³ |
+| [Moving, default `redstar` lookup](build/chroma-pfaffian-runs/moving2/comparison/comparison.json) | Redstar, reversed record with γ₅ hermiticity | 63 | 1.28 × 10⁻¹³ |
+| [Moving, `direct` lookup](build/chroma-pfaffian-runs/moving-direct/comparison/comparison.json) | Chroma `CORR_SUPERB`, forward record | 63 | 1.14 × 10⁻¹³ |
+
+The rest run read cached baryons in all required slot orders, including
+the sign from the color permutation. The largest difference between
+[the two Pfaffian engines](build/chroma-pfaffian-runs/rest2/vs-redstar-pfaffian/comparison.json)
+was 8.95 × 10⁻¹⁶.
+
+A [pion case](build/pfaffian/pion/pion.ini.xml) checks a term with two
+mesons and no baryon pair. Both [Redstar](build/pfaffian/pion/comparison/comparison.json)
+and [Chroma](build/pfaffian/pion/chroma/comparison/comparison.json) agreed
+with Wick on all seven samples, maximum absolute error 1.11 × 10⁻¹⁵.
+
+The [on-demand test](build/chroma-pfaffian-runs/moving-solver2/readback/readback.json)
+used a freshly generated weak field, ten color vectors, 760 CG solves and empty
+input tensor database lists. It wrote nine keys with 63 finite complex values.
+This checks the solver path and readback. The matched numerical checks above
+used stored Kanoni tensors. No matched solver-only Wick comparison was made.

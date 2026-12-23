@@ -68,6 +68,10 @@ Some packages have special optional features.
    QDP++, and chroma, building standalone datalib before its consumers. Enables --superb;
    Chroma uses MPI; --mpi controls ADAT, Colorvec, and Redstar.
 
+--devel-pfaffian
+   Use src/redstar-devel-pfaffian with the --devel-datalib-reorg stack.
+   Requires the matching DataLib Pfaffian headers and library.
+
 --mpi=yes|no
    Enable or disable MPI for ADAT, Colorvec, and Redstar. Standalone datalib
    always uses the underlying non-MPI compiler; reorganized Chroma requires MPI.
@@ -188,6 +192,7 @@ use_master="nop"
 use_next="nop"
 use_restructure="nop"
 use_devel_datalib_reorg="nop"
+use_devel_pfaffian="nop"
 use_superb="nop"
 use_qdpjit=""
 use_superb_next="nop"
@@ -289,6 +294,7 @@ for (( i=1 ; i<=n ; ++i )); do
 	--superb) use_superb="yes";use_superb_next="nop";;
 	--superb-next) use_superb="yes";use_superb_next="yes";;
 	--next) use_superb="yes";use_superb_next="yes";use_next="yes";;
+	--devel-pfaffian) use_superb="yes";use_devel_datalib_reorg="yes";use_devel_pfaffian="yes";;
 	--devel-datalib-reorg) use_superb="yes";use_devel_datalib_reorg="yes";;
 	--avx) use_march="avx";;
 	--avx2) use_march="avx2";;
@@ -1460,6 +1466,7 @@ if [ x${redstar}x != xx ]; then
 	redstar_src="redstar"
 	[ $use_master == yes ] && redstar_src="redstar-master"
 	[ $use_devel_datalib_reorg == yes ] && redstar_src="redstar-devel-datalib-reorg"
+	[ $use_devel_pfaffian == yes ] && redstar_src="redstar-devel-pfaffian"
 fi
 if [ x${laplace_eigs}x != xx ]; then
 	laplace_eigs_src="laplace_eigs"
@@ -1587,6 +1594,7 @@ hadron-master          https://github.com/JeffersonLab/hadron          master
 tensor                 https://github.com/JeffersonLab/tensor          master
 redstar                https://github.com/JeffersonLab/redstar         devel
 redstar-master         https://github.com/JeffersonLab/redstar         master
+redstar-devel-pfaffian https://github.com/JeffersonLab/redstar         rge/devel-pfaffian
 redstar-devel-datalib-reorg https://github.com/JeffersonLab/redstar    rge/devel-datalib-reorg
 adat                   https://github.com/JeffersonLab/adat            devel
 adat-master            https://github.com/JeffersonLab/adat            master

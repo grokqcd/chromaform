@@ -1,6 +1,9 @@
 # chromaform
 Automatic installation of JLab's chroma and redstar packages.
 
+For the local `--devel-pfaffian` stack, see the [Pfaffian map and contraction
+walkthrough](PFAFFIAN.md).
+
 ## Brochure:
 
 ```bash
