@@ -5,6 +5,90 @@ It follows a nucleon term and a ππN term through the compiler and explains how
 to read the indices and signs. The [recovered archives and Git bundles](references/pfaffian/README.md)
 are here alongside the three working source trees.
 
+## Projected mesons
+
+The [h₁ and ρ–current–ρ walkthrough](src/redstar-devel-pfaffian/docs/pfaffian_projected_mesons.md)
+includes the map sizes, algebra checks, current conventions and commands.
+The [checked archive](build/pfaffian/h1-rho/projected-mesons.tar.gz)
+contains six configuration-independent maps with the ensemble projection
+tables and four recompiled Kanoni maps with Wick and Pfaffian SDBs.
+The two geometries have separate directories.
+
+| One Kanoni configuration, 10 vectors | Keys | Samples | Maximum absolute difference from Wick |
+| --- | ---: | ---: | ---: |
+| [h₁, 47 × 47](build/pfaffian/h1-rho/checked/h1/comparison/comparison.json) | 2,209 | 15,463 | 3.18 × 10⁻¹² |
+| [ρ with ensemble projections](build/pfaffian/h1-rho/checked/rho-production/comparison/comparison.json) | 27 | 189 | 3.05 × 10⁻¹⁶ |
+| [ρ with Kanoni projections](build/pfaffian/h1-rho/checked/projected/comparison/comparison.json) | 27 | 189 | 1.39 × 10⁻¹⁵ |
+| [Bare ρ with spatial and temporal currents](build/pfaffian/h1-rho/checked/verified/comparison/comparison.json) | 83 | 581 | 2.00 × 10⁻¹⁵ |
+
+All comparisons passed with and without cross-key sharing. The
+[h₁ polynomial check](build/pfaffian/h1-rho/trace-diff/traces.log) matched
+all 10,628 Wick products. Two πρ diagonal keys kept 64 additional
+coefficients with magnitude at most 1.11 × 10⁻¹⁶. The
+[ρ check](build/pfaffian/h1-rho/trace-diff/rho-production.log) matched
+all 28,722 products. The new length-two scheduling pass reduced the
+Kanoni-weighted ρ peak from 3,372 to 248 temporary matrices.
+
+Use the [Redstar](build/pfaffian/h1-rho/redstar-projected-mesons.tar.gz)
+and [DataLib](build/pfaffian/h1-rho/datalib-projected-mesons.tar.gz)
+source distributions together. The installed Redstar build passed
+[3/3 checks](build/pfaffian/h1-rho/redstar-final-check.log) and DataLib's
+[Pfaffian probe](build/pfaffian/h1-rho/datalib-check.log) passed.
+The generalized propagator and time-averaging changes apply to Redstar.
+Chroma retains its smeared two-point scope.
+
+## Factored endpoint maps
+
+[Version 3](src/redstar-devel-pfaffian/docs/pfaffian_endpoints.md) stores
+each NPoint expansion once. Choose it with
+`<corr_pfaffian_version>3</corr_pfaffian_version>` in `DBFiles` along with
+`corr_pfaffian_bin`. Version 2 is still the default. The compiler derives
+all factors from operators, momenta and projection weights. The reader
+forms the joint flavor masks and permutation signs one word at a time.
+Both Redstar and Chroma use this DataLib visitor.
+
+The [five-map archive](build/pfaffian/endpoints/pfaffian-v3-maps.tar.gz)
+contains the four supplied working examples and the full projected a1
+matrix, their viewer reports and checksums. The nuclear XMLs come from
+`contractions_kpi.working1`. They replace the empty templates for testing.
+
+| v3 binary | Keys | Endpoint factors | Logical terms | Bytes | Check |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [Deuteron](build/pfaffian/endpoints/final/deuteron/corr_pfaffian_map.bin) | 36 | 292 | 21,316 | 125,317 | [All terms](build/pfaffian/endpoints/final/deuteron/vs-v2.log) |
+| [Tritium](build/pfaffian/endpoints/final/tritium/corr_pfaffian_map.bin) | 1 | 12 | 36 | 7,515 | [All terms](build/pfaffian/endpoints/final/tritium/vs-v2.log) |
+| [Helium-4](build/pfaffian/endpoints/final/helium4/corr_pfaffian_map.bin) | 1 | 48 | 576 | 29,073 | [All terms](build/pfaffian/endpoints/final/helium4/vs-v2.log) |
+| [F27 S2 tetraquark](build/pfaffian/endpoints/final/tetra/corr_pfaffian_map.bin) | 3 | 8 | 6 | 3,675 | [All terms](build/pfaffian/endpoints/final/tetra/vs-v2.log) |
+| [Projected a1](build/pfaffian/endpoints/final/projected-a1/corr_pfaffian_map.bin) | 484 | 9,152 | 20,939,776 | 4,705,613 | [Complete stream](build/pfaffian/endpoints/final/projected-a1/stream.log) |
+
+For projected a1 the expanded file size remains a forecast. The
+[43-key cross](build/pfaffian/endpoints/final/projected-a1/vs-v2.log)
+and [26,896-term key](build/pfaffian/endpoints/final/projected-a1/projected-key.log)
+matched v2 directly. The stream checker traversed every logical term
+and used synthetic matrices to verify the signs of all 205 distinct
+flavor words. The other four maps also passed fixed-index checks.
+The production kernels still lack multi-baryon and rank-four tetraquark
+numerical evaluation.
+
+The v3 numerical regressions against Kanoni Wick data cover the
+[full 144-key rest Roper matrix](build/pfaffian/endpoints/mixed/vs-wick/comparison.json)
+(1,008 samples, maximum absolute error 5.45 × 10⁻¹³),
+[Redstar nucleons](build/pfaffian/endpoints/recompile/nucleons/vs-wick/comparison.json),
+[rest](build/pfaffian/endpoints/recompile/000_T1pM/vs-wick/comparison.json)
+and [moving](build/pfaffian/endpoints/recompile/001_A2M/vs-wick/comparison.json)
+three-pion blocks, plus [Chroma nucleons](build/pfaffian/endpoints/chroma/nucleons-v3/comparison/comparison.json)
+and [one Chroma diagonal](build/pfaffian/endpoints/chroma/diagonal-v3/comparison/comparison.json).
+The [projected meson tests](#projected-mesons) supersede the earlier
+[three-point map check](build/pfaffian/endpoints/final/three-point/vs-v2.log)
+that borrowed projection inputs.
+
+Local source distributions are available for
+[Redstar](build/pfaffian/endpoints/redstar-pfaffian-endpoints.tar.gz)
+and [DataLib](build/pfaffian/endpoints/datalib-pfaffian-endpoints.tar.gz).
+The [Chroma instructions](src/chroma-devel-datalib-reorg/docs/pfaffian-superb.md)
+describe its updated reader. Redstar passed [3/3 tests](build/pfaffian/endpoints/redstar-check.log).
+DataLib passed [11/12](build/pfaffian/endpoints/datalib-check.log), including
+the expanded endpoint probe. The legacy graph byte comparison still fails.
+
 ## Sharing work across correlators
 
 The [scheduling walkthrough](src/redstar-devel-pfaffian/docs/pfaffian_scheduling.md)
@@ -41,9 +125,10 @@ includes scripts for 108 exact meson checks and nine synthetic baryon
 exchange checks. The [projected a1 estimate](build/pfaffian/study/forecast.log)
 predicts 18.413 GiB on disk for the supplied 484-key v2 map. The
 43-key probe avoided writing the complete file. Its a0 control matched
-the full 1,521-key map's term histograms and byte count. The next
-experiment is to factor endpoint expansions before forming the Cartesian
-product. Lang sampling and production nuclear contractions remain open.
+the full 1,521-key map's term histograms and byte count. Version 3 now
+avoids storing the Cartesian product. The next step is to reuse partial
+contractions across the choices in that product. Lang sampling and
+production nuclear contractions remain open.
 
 ### Local Git checkpoints, 23 December 2026
 
@@ -190,7 +275,8 @@ DataLib reorganization dependencies. The original Redstar installation
 has its own prefix. The moved Redstar checkout's nested `build/` contains
 historical runs and old paths. Current executables live under the outer
 `install/`. The three projects have separate Git repositories under `src/`.
-Use the matching local Git checkpoints above together.
+For v3 use the matching updated headers, library and consumers in this
+workspace. The checkpoints above describe the earlier v2 implementation.
 
 For incremental builds after editing the sources, use the existing
 configured build trees from the workspace root.
