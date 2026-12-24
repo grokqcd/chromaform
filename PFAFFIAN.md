@@ -5,6 +5,51 @@ It follows a nucleon term and a ππN term through the compiler and explains how
 to read the indices and signs. The [recovered archives and Git bundles](references/pfaffian/README.md)
 are here alongside the three working source trees.
 
+## Numerical endpoint contractions
+
+Use `redstar_pfaffian_npt --factor-endpoints input.xml report.xml` with
+a v3 pure meson map. Redstar forms the weighted local loops and open
+matrices once per endpoint time. For ρ–current–ρ it also reuses the
+fixed part of a connected trace across insertion times. The
+[walkthrough and benchmark](src/redstar-devel-pfaffian/docs/pfaffian_numerical_endpoints.md)
+describes the signs, the terms with several open pairs and the memory
+occupied by live matrices.
+
+These runs retained the ensemble projections on one 4³ × 16 Kanoni
+configuration with ten vectors and seven samples. Each cell gives the
+median wall time in seconds and the largest process RSS in MiB over
+three measured runs. The timings exclude map construction and validation.
+
+| Case | Threads | Wick | Shared traces | Factored endpoints |
+| --- | ---: | ---: | ---: | ---: |
+| h₁ | 1 | 2.067 / 164.8 | 0.740 / 122.5 | 0.434 / 120.7 |
+| ρ–current–ρ | 1 | 5.572 / 267.3 | 0.957 / 57.3 | 0.182 / 50.2 |
+| h₁ | 4 | 5.996 / 166.3 | 0.918 / 122.4 | 0.529 / 120.6 |
+| ρ–current–ρ | 4 | 14.977 / 275.5 | 1.353 / 57.5 | 0.254 / 50.2 |
+
+The maximum absolute difference from Wick was
+[3.18 × 10⁻¹² for h₁](build/pfaffian/factored/endpoint-results/threads-1/h1/factor-comparison.json)
+and [3.06 × 10⁻¹⁶ for ρ–current–ρ](build/pfaffian/factored/endpoint-results/threads-1/rho/factor-comparison.json).
+For each channel the factored output was byte-identical across all eight
+processes, including warmups and both thread counts. The h₁ Wick runs
+at one and four threads [differed by at most 1.14 × 10⁻¹³](build/pfaffian/factored/h1-cross-threads/comparison.json).
+
+Both Pfaffian modes skip factory registration when the map contains the
+operator coefficients. The shared-to-factored comparison isolates the
+new contraction plan.
+
+- [One-thread runs](build/pfaffian/factored/final-1/summary.json),
+  [four-thread runs](build/pfaffian/factored/final-4/summary.json)
+  and [raw measurements](build/pfaffian/factored/endpoint-results/measurements.csv)
+- [Results archive](build/pfaffian/factored/endpoint-results.tar.gz)
+  with maps, SDBs, schedules, comparison reports and checksums
+- Matching [Redstar](build/pfaffian/factored/redstar-numerical-endpoints.tar.gz)
+  and [DataLib](build/pfaffian/factored/datalib-numerical-endpoints.tar.gz) sources
+  with [archive checksums](build/pfaffian/factored/SHA256SUMS)
+- [Redstar checks](build/pfaffian/factored/redstar-check.log),
+  [DataLib Pfaffian probe](build/pfaffian/factored/datalib-check.log)
+  and [three-pion regressions](build/pfaffian/factored/endpoint-regressions.log)
+
 ## Projected mesons
 
 The [h₁ and ρ–current–ρ walkthrough](src/redstar-devel-pfaffian/docs/pfaffian_projected_mesons.md)
