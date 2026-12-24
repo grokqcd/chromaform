@@ -5,6 +5,46 @@ It follows a nucleon term and a ππN term through the compiler and explains how
 to read the indices and signs. The [recovered archives and Git bundles](references/pfaffian/README.md)
 are here alongside the three working source trees.
 
+## Three-pion cycle recurrence
+
+The measured source pair is [Redstar 7bb0c12](https://github.com/JeffersonLab/redstar/tree/7bb0c122213acc64a0d4f6f4cce676ee18a2d92e)
+and [DataLib 3eff4a4](https://github.com/JeffersonLab/datalib/tree/3eff4a488f2da0d1e4ed047d3840c4adda06e507).
+The [guide on GitHub](https://github.com/JeffersonLab/redstar/blob/7bb0c122213acc64a0d4f6f4cce676ee18a2d92e/docs/pfaffian_cycle_covers.md)
+includes commands to recreate the comparison. The build archives and
+numerical databases linked below are local to this workspace.
+
+Run `redstar_pfaffian_npt --recur-mesons input.xml report.xml` on the same
+v3 maps used below. The [derivation and reproduction guide](src/redstar-devel-pfaffian/docs/pfaffian_cycle_covers.md)
+explains how the cycle through one chosen slot leaves a reusable set of
+residual contractions. A signed matrix sum can absorb a two-step chain
+when the spectator and the entire table of original flavor weights agree
+up to an overall sign.
+
+These are the complete 3π × 3π blocks from Redstar's a1 examples on one
+Kanoni 4³ × 16 configuration, ten vectors and 16 time samples. Each cell
+gives seconds / peak process RSS in MiB.
+
+| Channel | Wick | Factored endpoints | Recurrence | Largest difference from Wick |
+| --- | ---: | ---: | ---: | ---: |
+| [000_T1pM](build/pfaffian/recurrence/cycle-results/000_T1pM/recur-vs-wick.json) | 329.005 / 2,840.2 | 8.408 / 119.5 | 6.939 / 90.6 | 1.85 × 10⁻¹³ |
+| [001_A2M](build/pfaffian/recurrence/cycle-results/001_A2M/recur-vs-wick.json) | 40.733 / 891.3 | 3.221 / 78.5 | 2.516 / 60.4 | 5.68 × 10⁻¹³ |
+
+The two Pfaffian columns use alternating single-thread runs, one warmup
+and three measured runs per mode. Times are medians, RSS values are
+maxima. Each Wick reference was generated once during development, with
+some compilation running concurrently. All 656 values passed, as did
+the [h₁ and ρ controls](build/pfaffian/recurrence/control.log).
+
+The [local archive](build/pfaffian/recurrence/cycle-results.tar.gz) contains
+maps, numerical databases, comparison reports, schedules and
+[raw measurements](build/pfaffian/recurrence/cycle-results/measurements.csv).
+Use the matching [Redstar](build/pfaffian/recurrence/redstar-cycle-covers.tar.gz)
+and [DataLib](build/pfaffian/recurrence/datalib-cycle-covers.tar.gz) source
+distributions with the [archive checksums](build/pfaffian/recurrence/SHA256SUMS).
+The [Redstar checks](build/pfaffian/recurrence/redstar-check.log),
+[DataLib probe](build/pfaffian/recurrence/datalib-check.log) and
+[exact cycle tests](build/pfaffian/recurrence/cycle-test.log) passed.
+
 ## Numerical endpoint contractions
 
 Use `redstar_pfaffian_npt --factor-endpoints input.xml report.xml` with

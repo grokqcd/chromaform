@@ -3,6 +3,7 @@ Automatic installation of JLab's chroma and redstar packages.
 
 For the local `--devel-pfaffian` stack, see the [Pfaffian map and contraction
 walkthrough](PFAFFIAN.md), [v3 endpoint maps](PFAFFIAN.md#factored-endpoint-maps),
+[the three-pion cycle recurrence](PFAFFIAN.md#three-pion-cycle-recurrence),
 [numerical endpoint timings and memory](PFAFFIAN.md#numerical-endpoint-contractions),
 [projected h₁ and ρ three-point tests](PFAFFIAN.md#projected-mesons),
 [shared meson timing results](PFAFFIAN.md#sharing-work-across-correlators)
