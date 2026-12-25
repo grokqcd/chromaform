@@ -5,6 +5,102 @@ It follows a nucleon term and a ππN term through the compiler and explains how
 to read the indices and signs. The [recovered archives and Git bundles](references/pfaffian/README.md)
 are here alongside the three working source trees.
 
+## Antisymmetric three-pair test
+
+The [derivation and benchmark commands](src/redstar-devel-pfaffian/docs/pfaffian_antisymmetric.md)
+cover `redstar_pfaffian_npt --antisymmetric-mesons` on the same v3 map
+as `--recur-mesons`. Only the three-open-pair sector uses the new source
+tensor. The [Kanoni control](build/pfaffian/antisym/kanoni/summary.json)
+passed all 656 samples. A [control with the original trace cuts](build/pfaffian/antisym/unscheduled/kanoni/summary.json)
+showed that source antisymmetrization alone left the matrix path counts unchanged.
+
+### Source 32 with the supplied 20³ data
+
+The measured revisions are [Redstar 52da151](https://github.com/JeffersonLab/redstar/tree/52da15133ecb263cbce1e2bd5df37aa78c2340a2)
+and [DataLib 468a65c](https://github.com/JeffersonLab/datalib/tree/468a65c13c387fa881a3b2ca35cd4dcc8a7bfd63).
+The [source-32 guide](https://github.com/JeffersonLab/redstar/blob/52da15133ecb263cbce1e2bd5df37aa78c2340a2/docs/pfaffian_antisymmetric.md)
+includes all three sample windows.
+
+Use these results for the 128-vector comparison on configuration 1000.
+The [archived eigensystem and light perambulators](build/pfaffian/antisym/L20-t32/input.sha256)
+in `download/prop_tests` supply the numerical basis. The map stores
+source 32 and the numerical XML stores origin 176. The 16 separations
+therefore use physical slices 208–223. The three-pion submatrices use
+only the light mass `U-0.0840`. No new inversion was needed.
+
+All 656 values passed against Wick. Each cell gives elapsed seconds
+and peak RSS in MiB. Wick ran once. The Pfaffian columns are medians
+of three separate processes. The changes are relative to the recurrence.
+
+| Three-pion block | Wick | Recurrence | Antisymmetric | Time change | RSS change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 000_T1pM | 1,000.86 / 9,573.8 | 1,337.13 / 4,539.7 | 1,284.11 / 4,520.8 | −4.0% | −0.4% |
+| 001_A2M | 296.82 / 4,706.0 | 515.54 / 3,749.3 | 494.76 / 3,235.7 | −4.0% | −13.7% |
+
+Wick was fastest over 16 separations. The antisymmetric method used
+52.8% less peak RSS than Wick at rest and 31.2% less moving.
+See the [16-sample measurements](build/pfaffian/antisym/L20-t32/combined-16.json),
+[two-sample comparison](build/pfaffian/antisym/L20-t32/combined-2.json),
+[equal-time control](build/pfaffian/antisym/L20-t32/combined-1.json) and
+[per-separation checks](build/pfaffian/antisym/L20-t32/cross-check.json).
+The [raw timings](build/pfaffian/antisym/L20-t32/measurements.csv) cover
+all 42 numerical processes. The [compact run archive](build/pfaffian/antisym/L20-t32-results.tar.gz)
+contains the summaries, benchmark inputs, checks and numerical outputs.
+The [Redstar](build/pfaffian/antisym/redstar-source32.tar.gz) and
+[DataLib](build/pfaffian/antisym/datalib-antisym.tar.gz) source archives
+have [checksums](build/pfaffian/antisym/source32.sha256).
+The [run notes](build/pfaffian/antisym/L20-t32/README.md) describe the
+data checks, including the [source Fourier test](build/pfaffian/antisym/L20-t32/basis-check/README.md)
+and the [overlap of the two perambulator files](build/pfaffian/antisym/L20-t32/overlap/result.log).
+The archived diagonal blocks exceeded the old 10⁻⁹ γ₅-hermiticity threshold.
+They were used unchanged for all three methods.
+
+### Earlier source-zero test with MetalClover
+
+For the earlier test I used the **20³ × 256** SciDAC gauge field at
+configuration 1000, with 128 spatial eigenvectors on each of t = 0…15.
+Chroma converged all 2,048 eigenpairs, then built 372 meson records.
+The [run folder](build/pfaffian/antisym/L20) holds the
+[eigenvector](build/pfaffian/antisym/L20/eigs.ini.xml),
+[meson](build/pfaffian/antisym/L20/mesons.ini.xml) and
+[light source-zero](build/pfaffian/antisym/L20/props/prop.n128.light.t00.ini.xml)
+inputs, the generated data and the [measurement driver](build/pfaffian/antisym/L20/bench.sh).
+The [source-zero solve](build/pfaffian/antisym/L20/props/prop.n128.light.t00.timing.json)
+took 11,380 seconds for 512 right-hand sides. The largest FP64
+relative residual was 2.70 × 10⁻¹⁴. The equal-time γ₅-hermiticity
+check gave 1.18 × 10⁻¹⁴.
+
+The [two-time comparison](build/pfaffian/antisym/L20/results-2/summary.json)
+and [two repeats](build/pfaffian/antisym/L20/two-repeats/summary.json)
+cover t = 0 and 1. The [combined measurements](build/pfaffian/antisym/L20/two.json)
+give median wall seconds and median peak RSS in MiB for each Pfaffian
+method. Wick ran once. Both methods passed all 82 values.
+
+| Three-pion block | Wick | Recurrence | Antisymmetric | Time change | RSS change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 000_T1pM | 212.80 / 10,148.6 | 170.75 / 2,749.7 | 165.78 / 2,730.5 | −2.9% | −0.7% |
+| 001_A2M | 60.65 / 6,160.2 | 65.03 / 2,068.7 | 62.73 / 1,442.7 | −3.5% | −30.3% |
+
+The [first comparison](build/pfaffian/antisym/L20/results-1b/summary.json)
+and [two repeats](build/pfaffian/antisym/L20/equal-repeats/summary.json)
+use the same source and sink time zero. See [combined statistics](build/pfaffian/antisym/L20/equal.json)
+for individual wall times, peak RSS in MiB and errors by channel.
+Those earlier trials ran under memory pressure. Only compare methods
+within the same window.
+The data preparation and graph compilation times are excluded.
+
+#### Local solver checkpoint
+
+The [interruption checkpoint](build/pfaffian/antisym/L20/checkpoint-t06.json)
+records checksums and residuals for the seven completed perambulator
+sources at t = 0…6. All 3,584 right-hand sides passed, with maximum
+relative residual 2.88 × 10⁻¹⁴. All seven diagonal blocks passed the
+γ₅-hermiticity check. This separate run covered t = 0 and 1 for
+the correlator comparisons. It stopped after 88 right-hand sides
+at t = 7, before writing the first spin block. The supplied source-32
+data supersede this local solve for the full measurement. The two
+eigenvector bases are kept separate.
+
 ## Three-pion cycle recurrence
 
 The measured source pair is [Redstar 7bb0c12](https://github.com/JeffersonLab/redstar/tree/7bb0c122213acc64a0d4f6f4cce676ee18a2d92e)
