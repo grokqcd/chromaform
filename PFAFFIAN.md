@@ -5,6 +5,44 @@ It follows a nucleon term and a ππN term through the compiler and explains how
 to read the indices and signs. The [recovered archives and Git bundles](references/pfaffian/README.md)
 are here alongside the three working source trees.
 
+## Fixed-source streaming for three pions
+
+The [streaming evaluator](src/redstar-devel-pfaffian/docs/pfaffian_antisymmetric.md#streaming-a-fixed-source)
+uses `redstar_pfaffian_npt --stream-mesons` on the source-32 v3 maps.
+Configuration 1000 uses the supplied 20³ × 256 data, 128 modes and
+separations 0–15. Each entry gives elapsed seconds and peak RSS in MiB
+for the full matrix. Wick was run again. The two earlier Pfaffian
+measurements and the streaming results are medians of three processes.
+
+| Channel | Wick | Recurrence | Antisymmetric | Streaming |
+| --- | ---: | ---: | ---: | ---: |
+| 000_T1pM | 994.29 / 9,575.5 | 1,337.13 / 4,539.7 | 1,284.11 / 4,520.8 | 756.63 / 2,437.8 |
+| 001_A2M | 295.82 / 4,704.8 | 515.54 / 3,749.3 | 494.76 / 3,235.7 | 351.83 / 1,363.8 |
+
+The source projections are built once and reused across the window.
+The new code shares local pair and triple products, closes traces in
+short strips, reuses path buffers for sink projections and releases
+stale inputs. It rebinds every source-to-sink line on each sample.
+All 656 values passed against fresh Wick outputs, with maximum
+relative error 6.66 × 10⁻¹³. The streaming databases were identical
+across the three trials in each channel. Streaming was faster at
+rest and Wick was faster moving. Streaming had the lowest peak RSS
+in both cases.
+
+The [trace-only control](build/pfaffian/source-reuse/trace-control/summary.json)
+used the earlier antisymmetric schedule and the new final trace loop.
+It took 805.24 s and 4,520.5 MiB at rest and 364.79 s and 3,235.8 MiB
+moving. Most of the speedup came from the trace loop. The remaining
+changes saved another 48.61 s and 12.95 s and accounted for nearly
+all of the drop in peak memory.
+
+The [run notes](build/pfaffian/source-reuse/README.md) link to the
+[per-process measurements](build/pfaffian/source-reuse/measurements.csv),
+[keyed checks by separation](build/pfaffian/source-reuse/results.json)
+and [Kanoni control](build/pfaffian/source-reuse/kanoni-final/summary.json).
+The [compact archive](build/pfaffian/source-reuse-results.tar.gz) contains
+the numerical summaries, input checksums, reports and two source patches.
+
 ## Antisymmetric three-pair test
 
 The [derivation and benchmark commands](src/redstar-devel-pfaffian/docs/pfaffian_antisymmetric.md)
@@ -37,7 +75,7 @@ of three separate processes. The changes are relative to the recurrence.
 | 000_T1pM | 1,000.86 / 9,573.8 | 1,337.13 / 4,539.7 | 1,284.11 / 4,520.8 | −4.0% | −0.4% |
 | 001_A2M | 296.82 / 4,706.0 | 515.54 / 3,749.3 | 494.76 / 3,235.7 | −4.0% | −13.7% |
 
-Wick was fastest over 16 separations. The antisymmetric method used
+Wick was fastest in this earlier comparison. The antisymmetric method used
 52.8% less peak RSS than Wick at rest and 31.2% less moving.
 See the [16-sample measurements](build/pfaffian/antisym/L20-t32/combined-16.json),
 [two-sample comparison](build/pfaffian/antisym/L20-t32/combined-2.json),
