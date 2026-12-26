@@ -5,6 +5,37 @@ It follows a nucleon term and a ππN term through the compiler and explains how
 to read the indices and signs. The [recovered archives and Git bundles](references/pfaffian/README.md)
 are here alongside the three working source trees.
 
+## Sharing cross-time products for three pions
+
+The [cross-time evaluator](src/redstar-devel-pfaffian/docs/pfaffian_antisymmetric.md#sharing-cross-time-products)
+uses `redstar_pfaffian_npt --cross-time-mesons` with the original v3
+maps. It chooses where to cut projected four-cycles, shares ordinary
+pairs with six-cycles, and rebuilds selected pairs when keeping them
+would exceed the streaming slot budget.
+
+The baseline is [Redstar 1c329bb](https://github.com/JeffersonLab/redstar/commit/1c329bb07d3c6c30c646b1c60dacc52be626a94e)
+and [DataLib 3b0445c](https://github.com/JeffersonLab/datalib/commit/3b0445c9bf2d87db1cc6e897b7bc361761bb804c).
+The fresh comparison covers configuration 1000 on the archived
+20³ × 256 lattice at 128 modes, source 32 and separations 0–15.
+Each cell gives wall seconds and peak resident MiB. Wick ran once
+and the Pfaffian entries are medians of three processes each.
+
+| Channel | Wick | Streaming | Cross-time | Path products per slice |
+| --- | ---: | ---: | ---: | ---: |
+| 000_T1pM | 1,024.97 / 9,901.3 | 769.36 / 2,438.0 | 517.46 / 2,441.0 | 10,010 → 5,571 |
+| 001_A2M | 301.32 / 4,705.1 | 355.86 / 1,363.8 | 242.82 / 1,365.0 | 5,107 → 3,133 |
+
+The new schedule saved 32.7% and 31.8% in median time relative to
+streaming. The largest RSS observed in three trials rose from 2,438.8
+to 2,449.2 MiB at rest and from 1,363.8 to 1,366.0 MiB moving. All
+656 values agreed with Wick to a maximum relative error of 6.61 × 10⁻¹³.
+The three outputs within each method and channel were byte-identical.
+
+See the [run notes](build/pfaffian/cross-time/README.md),
+[process measurements](build/pfaffian/cross-time/measurements.csv),
+[checks by separation](build/pfaffian/cross-time/results.json)
+and [results and source patches](build/pfaffian/cross-time-results.tar.gz).
+
 ## Fixed-source streaming for three pions
 
 The [streaming evaluator](src/redstar-devel-pfaffian/docs/pfaffian_antisymmetric.md#streaming-a-fixed-source)
