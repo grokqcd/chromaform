@@ -5,6 +5,66 @@ It follows a nucleon term and a ππN term through the compiler and explains how
 to read the indices and signs. The [recovered archives and Git bundles](references/pfaffian/README.md)
 are here alongside the three working source trees.
 
+## What the method does
+
+A correlator is a weighted sum over allowed quark pairings. The Pfaffian
+encodes their exchange signs. For these quark–antiquark contractions it
+reduces to a signed determinant at fixed indices. The expensive part is
+summing over all the spin and distillation indices for many operators.
+
+1. **Compile the operators once.** The v3 map records the weighted fields
+   at each endpoint. Match original flavors before binding u and d to a
+   common light propagator. The map can be reused across configurations.
+2. **Collect terms before doing matrix arithmetic.** Contract local pairs,
+   keep open chains and use a recurrence to group the remaining pairings
+   into products of traces. Factor exact coefficient relations across keys.
+3. **Share the expensive products.** Use each source projection across sink
+   times and each common matrix path across correlators. Prefer fewer
+   cubic products, use quadratic trace closures and reuse temporary
+   storage after the final consumer.
+4. **Ask which spin blocks can reach a trace.** Propagate demand backwards
+   through the shared paths. Keep the union of all requests. Each surviving
+   distillation block stays dense.
+
+The practical tradeoff is between sharing and specialization. In the
+[backward spin test](src/redstar-devel-pfaffian/docs/pfaffian_antisymmetric.md#backward-spin-demand),
+the 8 × 8 h₁ submatrix needed only 448 of 896 supported cubic spin terms.
+The full 47 × 47 h₁ matrix needed every term. Both three-pion a₁ matrices
+also retained all supported blocks and reproduced the previous spin
+databases byte for byte on 20³. Use `--backward-spin-mesons` to check a
+new fixed-source two-point basis.
+
+[Run notes](build/pfaffian/backward-spin/README.md) ·
+[Numerical checks](build/pfaffian/backward-spin/results.json) ·
+[Source patches and results](build/pfaffian/backward-spin-results.tar.gz)
+
+## Exact four-cycles and spin blocks for three pions
+
+The [worked example and timing study](src/redstar-devel-pfaffian/docs/pfaffian_antisymmetric.md#exact-projected-four-cycles)
+uses the 20³ × 256 source-32 maps and all 128 eigenvectors. For
+`redstar_pfaffian_npt`, select `--exact-four-mesons` to factor projected
+coefficients across correlators, or `--exact-four-spin-mesons` to add
+dense panel products for the active pion spin blocks.
+
+Each entry gives median seconds / largest peak RSS in MiB over three
+trials on 16 separations. Cross-time was remeasured in this series.
+
+| Channel | Cross-time | Exact four-cycles | Exact plus spin |
+| --- | ---: | ---: | ---: |
+| 000_T1pM | 542.67 / 2,448.3 | 500.37 / 2,444.8 | 463.48 / 2,448.1 |
+| 001_A2M | 252.71 / 1,365.1 | 250.53 / 1,365.4 | 218.13 / 1,368.5 |
+
+All 656 complex values passed the relative-only Wick check at 10⁻⁹.
+At rest, 208 blocks lose 376 projected products and two fewer pairs are
+rebuilt per slice. No moving block loses rank. The combined mode reduced
+median time by 14.6% and 13.7%, respectively, at unchanged matrix bounds.
+
+See the [study notes](build/pfaffian/exact-four/README.md),
+[rank certificate](build/pfaffian/exact-four/ranks/certificate.json),
+[measurement table](build/pfaffian/exact-four/measurements.csv),
+[numerical checks](build/pfaffian/exact-four/results.json)
+and [source patches and results](build/pfaffian/exact-four-results.tar.gz).
+
 ## Sharing cross-time products for three pions
 
 The [cross-time evaluator](src/redstar-devel-pfaffian/docs/pfaffian_antisymmetric.md#sharing-cross-time-products)
