@@ -38,6 +38,23 @@ new fixed-source two-point basis.
 [Numerical checks](build/pfaffian/backward-spin/results.json) ·
 [Source patches and results](build/pfaffian/backward-spin-results.tar.gz)
 
+## Sampling the five complete tritium networks
+
+The [Lang study](PFAFFIAN_LANG.md)
+keeps 72 contractions exact and samples one localized source mode
+in the five complete networks. Direct sampling of two baryon triples
+had large noise. The conditional version sums the remaining modes
+and all spins. The propagated proposal used 48 draws in 913.71 s / 3.51 GiB,
+compared with 2,645.14 s / 4.03 GiB for a repeat of the full D0 calculation.
+On configuration 1000 the population RMS errors at Δt = 0 and 1 were
+12.8% / 10.2% on the complete contribution and 2.27e-07 / 8.72e-07
+on the total. The propagated proposal was explored on these data.
+
+[Run notes](build/pfaffian/lang-tritium/README.md) ·
+[Timings](build/pfaffian/lang-tritium/measurements.csv) ·
+[Numerical checks](build/pfaffian/lang-tritium/results.json) ·
+[Verified bundle](build/pfaffian/lang-tritium-results.tar.gz)
+
 ## Three nucleons and slot permutations
 
 [Three nucleons and the algebra of slot permutations](PFAFFIAN_TRITIUM.md)
