@@ -38,6 +38,57 @@ new fixed-source two-point basis.
 [Numerical checks](build/pfaffian/backward-spin/results.json) ·
 [Source patches and results](build/pfaffian/backward-spin-results.tar.gz)
 
+## Two nucleons and Nππ
+
+Use [`--recur-baryons`](src/redstar-devel-pfaffian/docs/pfaffian_baryons.md)
+to reuse two quark lines and leave one leg open for meson paths or
+exchange. The complete Kanoni deuteron and Roper matrices passed Wick
+at 72 and 1,008 complex values respectively. The [exchange split](build/pfaffian/baryons/nn-exchange/README.md)
+shows that omitting the 32 exchange diagrams changes the D0 NN diagonal
+by 5.15% and 8.34% at the two separations.
+
+At 20³ and 128 modes each test covers one D0 rest diagonal at Δt = 0, 1.
+The numbers are single-run process times and peak resident memory.
+
+| Input | Baryon recurrence | Wick | Max relative difference |
+| --- | ---: | ---: | ---: |
+| NN | 6.26 s / 680.4 MiB | 28.98 s / 7.05 GiB | 4.36e-14 |
+| Nππ | 31.48 s / 903.4 MiB | 906.29 s / 19.36 GiB | 1.86e-14 |
+
+NN uses the lower-memory Wick metanode schedule. The Nππ reference
+sums seven sequential numerical runs, including repeated input and
+output. Its peak is the largest individual RSS. This split preserved
+every weighted diagram. The common light label reduced the Nππ
+polynomial from 1,836 to 364 products. The [slot symmetry check](build/pfaffian/baryons/cases/README.md)
+uses stricter assumptions and remains a diagnostic.
+
+[Run notes](build/pfaffian/baryons/README.md) ·
+[Timings](build/pfaffian/baryons/measurements.csv) ·
+[Values and checks](build/pfaffian/baryons/results.json) ·
+[Source patches and results](build/pfaffian/baryon-results.tar.gz)
+
+## Four pions at each end
+
+The [four-pion walkthrough](src/redstar-devel-pfaffian/docs/pfaffian_four_pion.md)
+covers the 576 charged wirings, five all-rest trace products and the
+shared paths for eight-cycles. The v3 map format and Chroma task are
+unchanged. The Redstar CPU extension handles eight pure meson vertices
+in total and up to four per point.
+
+At 128 modes on 20³ × 256 the optimized recurrence matched Wick on
+all 176 complex values in each of three rounds. For the charged 3 × 3
+matrix the median times were 260.80 s for Wick, 432.36 s for plain
+recurrence and 284.10 s for the optimized version. Their largest RSS
+peaks were 5,015.6, 4,541.4 and 1,389.8 MiB respectively. For the
+all-rest I = 2 and I = 0 controls the optimized version also improved
+on Wick's time. Backward spin propagation retained every supported
+spin product in these cases.
+
+[Run notes](build/pfaffian/four-pion/README.md) ·
+[Measurements](build/pfaffian/four-pion/measurements.csv) ·
+[Validation](build/pfaffian/four-pion/results.json) ·
+[Patches and results](build/pfaffian/four-pion-results.tar.gz)
+
 ## Exact four-cycles and spin blocks for three pions
 
 The [worked example and timing study](src/redstar-devel-pfaffian/docs/pfaffian_antisymmetric.md#exact-projected-four-cycles)
@@ -376,8 +427,8 @@ and [26,896-term key](build/pfaffian/endpoints/final/projected-a1/projected-key.
 matched v2 directly. The stream checker traversed every logical term
 and used synthetic matrices to verify the signs of all 205 distinct
 flavor words. The other four maps also passed fixed-index checks.
-The production kernels still lack multi-baryon and rank-four tetraquark
-numerical evaluation.
+The later Redstar baryon recurrence evaluates the two-nucleon case.
+Three and four baryons and rank-four tetraquarks still need numerical kernels.
 
 The v3 numerical regressions against Kanoni Wick data cover the
 [full 144-key rest Roper matrix](build/pfaffian/endpoints/mixed/vs-wick/comparison.json)
@@ -600,8 +651,10 @@ make -C build/chroma-devel-datalib-reorg-* -j4 install
 
 Rebuild the consumers after changing shared headers. Changes solely to a
 static library can require a forced relink. The CPU kernel currently
-handles smeared fields with explicit zero phasing. Pure meson correlators
-allow six mesons. Mixed terms allow one baryon pair and four mesons.
+handles smeared fields with explicit zero phasing. The Redstar pure-meson recurrence
+allows eight mesons, up to four per point. Mixed terms allow one baryon
+pair and four mesons total. Redstar's `--recur-baryons` also accepts two
+baryons per point without mesons.
 Use a single Chroma rank. GPU and multi-rank scaling
 have not been tested.
 
