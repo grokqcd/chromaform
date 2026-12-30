@@ -40,7 +40,7 @@ new fixed-source two-point basis.
 
 ## Three nucleons and slot permutations
 
-The [tritium walkthrough](src/redstar-devel-pfaffian/docs/pfaffian_tritium.md)
+[Three nucleons and the algebra of slot permutations](PFAFFIAN_TRITIUM.md)
 derives the permutation signs and the 77 representative contractions.
 The supplied rest G1g diagonal has 2I_z = +1. At 24 modes on 20³,
 `--slot-baryons` took 3.36 s / 354.4 MiB against 205.64 s / 5.65 GiB for
