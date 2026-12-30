@@ -38,6 +38,32 @@ new fixed-source two-point basis.
 [Numerical checks](build/pfaffian/backward-spin/results.json) ·
 [Source patches and results](build/pfaffian/backward-spin-results.tar.gz)
 
+## Three nucleons and slot permutations
+
+The [tritium walkthrough](src/redstar-devel-pfaffian/docs/pfaffian_tritium.md)
+derives the permutation signs and the 77 representative contractions.
+The supplied rest G1g diagonal has 2I_z = +1. At 24 modes on 20³,
+`--slot-baryons` took 3.36 s / 354.4 MiB against 205.64 s / 5.65 GiB for
+ordinary Wick, a 61.1× wall-time ratio. The maximum
+relative difference over Δt = 0, 1 was 8.22e-15.
+
+At 128 modes the same ordinary Wick schedule would need at least 72 GiB
+of rank-four temporaries. A separate D0 experiment uses alternating
+mode tensors only in the five fully connected networks. This reduced
+135 leading products to seven. The input defect was 2.31e-14. With the
+same square kernel the v3 map took 1,659.55 s / 3.23 GiB and the reversed
+v4 graph map took 1,662.99 s / 3.25 GiB. They agreed to
+2.71e-14 relative difference overall and
+4.74e-15 on the complete networks. The installed Redstar build
+took 2,229.98 s / 4.22 GiB using a different Accelerate entry point.
+Both use the same projected numerical kernels, so the 128-mode comparison
+tests the map algebra. Ordinary Wick measurements extend through 24 modes.
+
+[Run notes](build/pfaffian/tritium/README.md) ·
+[Timings](build/pfaffian/tritium/measurements.csv) ·
+[Values and checks](build/pfaffian/tritium/results.json) ·
+[Source patches and results](build/pfaffian/tritium-results.tar.gz)
+
 ## Two nucleons and Nππ
 
 Use [`--recur-baryons`](src/redstar-devel-pfaffian/docs/pfaffian_baryons.md)
@@ -427,8 +453,8 @@ and [26,896-term key](build/pfaffian/endpoints/final/projected-a1/projected-key.
 matched v2 directly. The stream checker traversed every logical term
 and used synthetic matrices to verify the signs of all 205 distinct
 flavor words. The other four maps also passed fixed-index checks.
-The later Redstar baryon recurrence evaluates the two-nucleon case.
-Three and four baryons and rank-four tetraquarks still need numerical kernels.
+The later Redstar recurrence evaluates the two- and three-nucleon cases.
+Four baryons and rank-four tetraquarks still need numerical kernels.
 
 The v3 numerical regressions against Kanoni Wick data cover the
 [full 144-key rest Roper matrix](build/pfaffian/endpoints/mixed/vs-wick/comparison.json)
@@ -653,8 +679,8 @@ Rebuild the consumers after changing shared headers. Changes solely to a
 static library can require a forced relink. The CPU kernel currently
 handles smeared fields with explicit zero phasing. The Redstar pure-meson recurrence
 allows eight mesons, up to four per point. Mixed terms allow one baryon
-pair and four mesons total. Redstar's `--recur-baryons` also accepts two
-baryons per point without mesons.
+pair and four mesons total. Redstar's `--slot-baryons` also accepts two
+or three baryons per point without mesons.
 Use a single Chroma rank. GPU and multi-rank scaling
 have not been tested.
 
