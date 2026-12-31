@@ -38,7 +38,32 @@ new fixed-source two-point basis.
 [Numerical checks](build/pfaffian/backward-spin/results.json) ·
 [Source patches and results](build/pfaffian/backward-spin-results.tar.gz)
 
+## Moving to spectroscopy volumes
+
+The [860 measurements and 865 estimates](PFAFFIAN_PRODUCTION.md)
+cover one deuteron-channel NN and one Nππ rest diagonal on configuration
+1000a. At 384 modes the two samples took 4.62 and 26.57 minutes with
+peaks of 15.51 and 15.25 GiB. The note separates measured contractions
+from the 640-mode work and memory projections for 865.
+
+[860 run notes](build/pfaffian/production-860/README.md) ·
+[Timings and correlators](build/pfaffian/production-860/measurements.csv) ·
+[860 replay archive](build/pfaffian/production-860-results.tar.gz) ·
+[Tritium work counts](build/pfaffian/tritium-budget/tri-review/README.md)
+
 ## Sampling the five complete tritium networks
+
+The [budget study](PFAFFIAN_LANG.md#optimizing-the-intermediate-dimension-and-full-columns)
+found a 52 × 128 intermediate with 32 full columns that met the strongest
+earlier 37-column RMS at both times on 20³. The new run and the 40 × 128
+control at 37 full columns both took about 15.7 minutes. The
+[offline optimizer](src/redstar-devel-pfaffian/docs/optimize_tritium_budget.py)
+replays the grid without running contractions.
+
+[Budget run notes](build/pfaffian/tritium-budget/README.md) ·
+[Measurements](build/pfaffian/tritium-budget/measurements.csv) ·
+[Grid](build/pfaffian/tritium-budget/sweep.csv) ·
+[Replay archive](build/pfaffian/tritium-budget-results.tar.gz)
 
 The [multilevel estimator](PFAFFIAN_LANG.md#multilevel-control-variates)
 adds an intermediate approximation on 88 columns between the

@@ -679,3 +679,113 @@ at fixed work. Memory stayed between 3.46 and 3.56 GiB in this set.
 Settings were explored on the same two separations. The next check
 should freeze the budgets and slopes on other gauge configurations.
 The errors quantify stochastic sampling at fixed gauge field.
+
+## Optimizing the intermediate dimension and full columns
+
+**52 × 128 with 32 full columns** was the lowest variable GEMM work
+in the tested grid that met the strongest previous 37-column RMS at
+each separation. Its wall time was effectively tied with **40 × 128
+and 37 full columns**. The simpler 40-mode choice is a useful control
+for tests on other gauge fields. The 56-mode choice gave lower RMS at
+32 full columns, at higher intermediate cost.
+
+The 20³ × 256 data, configuration 1000, source 32, 128 modes and
+projected G1g rest diagonal are unchanged. Each pair is Δt = 0 / 1
+at storage times 208 / 209. Each wall time and process peak covers
+both separations. The intermediate time is included. RMS is the exact
+sampling RMS relative to the five fully connected networks at fixed
+gauge field. Observed error uses the one common random stream with
+seed 24110395 + Δt. Both refer to the deterministic projected reference.
+The 128-mode comparison uses the previously enumerated population.
+Conventional Wick checks for tritium extend through 24 modes.
+
+| Intermediate k × M | Full D | Wall (min) | Peak RSS (GiB) | Intermediate (s) | Five-network RMS (%) | Observed five-network error (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Previous 18-mode control only | 37 | 26.57 | 3.527 | — | 6.254 / 5.783 | 8.316 / 3.647 |
+| Previous 32 × 88 | 37 | 44.85 | 3.474 | 31.35 | 4.944 / 4.909 | 3.732 / 3.896 |
+| Previous 32 × 128 | 37 | 42.15 | 3.530 | 37.88 | 4.769 / 4.786 | 3.731 / 3.819 |
+| Previous 40 × 88 | 37 | 42.06 | 3.544 | 71.88 | 4.959 / 4.398 | 4.712 / 2.352 |
+| 40 × 88, repeat adjacent to 52 | 37 | 16.07 | 3.566 | 32.03 | 4.959 / 4.398 | 4.712 / 2.352 |
+| 40 × 128 | 37 | 15.67 | 3.528 | 46.36 | 4.759 / 4.197 | 5.504 / 1.860 |
+| 40 × 128 | 32 | 25.36 | 3.493 | 50.26 | 5.408 / 4.781 | 3.608 / 2.235 |
+| 40 × 128 | 28 | 13.36 | 3.618 | 47.38 | 6.174 / 5.603 | 4.397 / 3.287 |
+| 52 × 128 | 32 | 15.65 | 3.513 | 143.79 | 4.769 / 4.113 | 2.750 / 3.524 |
+| 56 × 128 | 32 | 16.96 | 3.579 | 191.37 | 4.741 / 3.949 | 3.021 / 3.304 |
+
+The other 72 networks were bitwise unchanged in every run. The table
+below includes them in the denominator. Small totals reflect the weight
+of the five networks at these early times.
+
+| Intermediate, full | Observed relative error of full correlator | Relative sampling RMS of full correlator |
+| --- | ---: | ---: |
+| 40 × 88, 37 | 8.36e−8 / 2.01e−7 | 8.80e−8 / 3.76e−7 |
+| 40 × 128, 37 | 9.76e−8 / 1.59e−7 | 8.44e−8 / 3.59e−7 |
+| 40 × 128, 32 | 6.40e−8 / 1.91e−7 | 9.59e−8 / 4.09e−7 |
+| 40 × 128, 28 | 7.80e−8 / 2.81e−7 | 1.10e−7 / 4.79e−7 |
+| 52 × 128, 32 | 4.88e−8 / 3.01e−7 | 8.46e−8 / 3.52e−7 |
+| 56 × 128, 32 | 5.36e−8 / 2.83e−7 | 8.41e−8 / 3.38e−7 |
+
+### What the budget buys
+
+* At D = 37, taking all 128 intermediate columns at k = 40 lowers
+  RMS by 4.0% / 4.6% relative to 40 × 88. At D = 28 it still beats
+  the earlier single 18-mode control at D = 37, with looser precision
+  than the multilevel baseline.
+* The target uses the smaller RMS at each separation from the three
+  prior multilevel designs. The two limits are 4.769242% from 32 × 128
+  and 4.397818% from 40 × 88. For 52 × 128 and D = 32 the first RMS is
+  4.768840%, only 0.000402 percentage points below the limit. Relative
+  to 40 × 88 its RMS drops by 3.8% / 6.5%. D = 31 fails the combined
+  target at every dimension tested.
+* D = 32 saves five full columns and one tile. Evaluating 128 larger
+  intermediate contractions spends much of that saving. The 52-mode
+  choice reduces the variable GEMM work by 7.9% versus 40 × 88, D = 37.
+  Its measured time was 2.6% lower than the adjacent repeat. The same
+  baseline also ran in 21.13 and 42.06 minutes and produced identical
+  exported complex samples. Load rose during the 40 × 128, D = 32 run.
+  The timings cannot resolve small speed differences. A single unusually
+  favorable observed error is likewise a poor selection rule.
+
+### Replaying the search
+
+The offline grid covers k = 24 through 56 in steps of four, D = 24
+through 40 and all integer M from D through 128. This gives 14,841
+designs. All budgets include eight exact columns. The allocation, eight
+strata, 18-mode pilot, slopes 0.50 and 0.75 times the respective
+exact-prefix fits and nested ordering are held fixed. When M = 128,
+the intermediate population is complete and the residual variance
+depends only on the intermediate fit. The 18-mode control still
+determines the allocation together with the propagated mass.
+
+For each D, the optimizer minimizes the largest ratio of RMS to the
+requested limit across the separations. With the D0 work option, it
+also finds the least variable GEMM work satisfying all limits. For
+the 171-word plan this work is C(128,D) + M C(k,1), with
+
+    C(n,d) = 7 (d + ceil(d/8)) n⁵ + (41 d + 100) n⁴ + 171 d n³.
+
+The invariant 18-mode pilot, 72 other networks, data movement and
+setup are excluded. Each intermediate column has its own local
+subspace, so each pays the one-column setup. These counts apply to
+this spin plan only.
+
+Use the archive's population.json and pilot files with the following
+command from the extracted directory. RMS limits are fractions.
+
+```sh
+python3 -B optimize_tritium_budget.py . \
+  --dimensions 24 28 32 36 40 44 48 52 56 --max-full 40 \
+  --limits 0.04769242 0.04397818 --d0-work --csv trial.csv
+```
+
+The archive's sweep.py uses unrounded limits. A separate calculation
+using pair covariances and dynamic programming for allocation agreed
+on all designs to 6.7e−16 relative. Every sampled full and intermediate
+contribution was checked against the stored population. The sampler
+only sees the selected full columns. The offline search uses the
+complete population for calibration. Freeze candidate settings before
+testing independent configurations and longer separations.
+
+To run the 52-mode candidate set draws to 32, intermediate_modes to 52
+and intermediate_draws to 128 in the Lang XML above. All other entries
+stay fixed. For the 40-mode census use 37, 40 and 128 respectively.
