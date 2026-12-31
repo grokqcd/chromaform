@@ -40,6 +40,21 @@ new fixed-source two-point basis.
 
 ## Sampling the five complete tritium networks
 
+The [multilevel estimator](PFAFFIAN_LANG.md#multilevel-control-variates)
+adds an intermediate approximation on 88 columns between the
+18-mode pilot and the 37 full 128-mode contractions. At intermediate
+dimension 40, the RMS on the five networks fell from 6.25% / 5.78%
+to 4.96% / 4.40% at Δt = 0 / 1. Wall time was 42.06 min at 3.54 GiB
+versus 41.83 min at 3.46 GiB for the fresh control. The
+[128-mode results](PFAFFIAN_LANG.md#multilevel-results-at-128-modes)
+also compare a smaller 32-column full sample and a complete
+intermediate sum. The remaining 72 networks are unchanged.
+
+[Multilevel run notes](build/pfaffian/multilevel-tritium/README.md) ·
+[Measurements](build/pfaffian/multilevel-tritium/measurements.csv) ·
+[Independent audit](build/pfaffian/multilevel-tritium/verify/README.md) ·
+[Replay archive](build/pfaffian/multilevel-tritium-results.tar.gz)
+
 The [within-group variance pilot](PFAFFIAN_LANG.md#estimating-the-within-group-variance)
 uses a small 18-mode calculation at each source column. At 37 full
 columns, reallocating draws reduced the five-network RMS from

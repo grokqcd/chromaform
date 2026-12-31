@@ -20,6 +20,9 @@ For sampling without replacement, see the [stratified estimator](#stratified-sam
 and [its 128-mode results](#comparison-with-48-propagated-draws).
 The [variance pilot](#estimating-the-within-group-variance) estimates
 where to spend the 37 full contractions and supplies a control variate.
+The [multilevel estimator](#multilevel-control-variates) adds a paired
+intermediate calculation. See the [comparison](#multilevel-results-at-128-modes)
+for measured cost and precision.
 
 ## Localizing the measured tensors
 
@@ -507,3 +510,172 @@ two separations. The variance check enumerated 68,272 within-group
 subsets across three designs and verified unbiasedness and the
 variance formula to rounding precision for the fixed choices.
 Hold these choices fixed when testing other configurations.
+
+## Multilevel control variates
+
+The 18-mode pilot is inexpensive enough to evaluate on every source
+column. A larger local subspace can track the 128-mode conditional
+values more closely. Here we use three levels on the same five
+complete networks. All 72 other networks stay exact.
+
+| Level | Local dimension | Columns per separation in the matched test |
+| --- | ---: | ---: |
+| Coarse control A | 18 | 128 |
+| Intermediate control B | 32 or 40 | 88 |
+| Full contribution X | 128 | 37 |
+
+The counts include the same eight exact columns. For all three levels
+the column label ℓ refers to the same localized source mode. Each
+level keeps the original spin polynomial, exchange signs and square
+orientation. The intermediate calculation repeats the local subspace
+selection at its own dimension. Its set of sampled **columns** contains
+the full sample. Its retained sink subspace may differ as the selected
+source set changes.
+
+Write Y and Z for the unscaled coarse and intermediate approximations.
+Use the exact prefix E to set A = αY and B = βZ, with
+
+    α = 0.50 Σ_E X_ℓ conj(Y_ℓ) / Σ_E |Y_ℓ|²
+    β = 0.75 Σ_E X_ℓ conj(Z_ℓ) / Σ_E |Z_ℓ|².
+
+A zero denominator sets the corresponding coefficient to zero.
+The intermediate slope has less shrinkage because it uses a richer
+approximation. Both coefficients are fixed before inspecting random
+tail values. The 18-mode proposal and variance rule determine all
+allocations. After allocating the full budget, continue that greedy
+sequence to the intermediate budget. Shuffle each group once with
+the original seed. In a group of N modes, let S contain the first
+d indices for X, and T the first m for Z, with S contained in T.
+
+### Paired differences and uncertainty
+
+The group contribution is estimated by
+
+    K̂_h = Σ_{ℓ in h} A_ℓ
+          + (N/m) Σ_{ℓ in T} (B_ℓ − A_ℓ)
+          + (N/d) Σ_{ℓ in S} (X_ℓ − B_ℓ).
+
+The total is C₇₂ + Σ_E X_ℓ + Σ_h K̂_h. Every expanded sample sum
+has expectation equal to its population sum. The two approximate
+controls cancel in expectation, regardless of the quality of their
+local truncations.
+
+To account for the overlap, condition on T. The mean given T equals
+the coarse sum plus N times the mean of X − A in T. The variance of
+that conditional mean over T is F(m) S²(X − A), where
+
+    F(j) = N(N − j)/j.
+
+The expected conditional variance is N²(1/d − 1/m) S²(X − B).
+Together they give
+
+    Var(K̂_h) = F(m) S²(X − A) + [F(d) − F(m)] S²(X − B).
+
+S² is finite-population variance of a complex quantity with squared
+magnitudes and divisor N − 1. Estimate both variances using the same d
+full observations, each with divisor d − 1. Sum across groups and take
+the square root for the reported SE. Adding the separate variances
+of the two differences would miss the covariance between them.
+
+When m = d the formula reduces to the previous control. When m = N
+the only sampled residual is X − B. The coarse pilot still sets the
+allocations. When d = N the group is summed exactly. These cases are
+also used as numerical checks.
+
+### Running the nested estimator
+
+Use the same v3 map, basis files and `--lang-tritium` command. The
+following XML reproduces the 37-column test at intermediate dimension
+32. The intermediate draw count is the total number at that level,
+including the eight columns used in the fit and the 29 other full
+columns. Thus 51 additional columns reach only the middle level.
+
+```xml
+<Lang>
+  <basis_dir>/path/to/basis</basis_dir>
+  <seed>24110395</seed>
+  <propagated>true</propagated>
+  <exact_modes>8</exact_modes>
+  <strata>8</strata>
+  <pilot_modes>18</pilot_modes>
+  <pilot_control>true</pilot_control>
+  <intermediate_modes>32</intermediate_modes>
+  <intermediate_draws>88</intermediate_draws>
+  <draws>37</draws>
+</Lang>
+```
+
+Omit both intermediate fields for the preceding control. With the
+new fields enabled, pilot_control must be true, pilot_modes must be
+smaller than intermediate_modes, and intermediate_modes must be
+smaller than the full dimension. The intermediate draw count must
+lie between draws and the number of modes, inclusive. The XML report
+adds the fitted intermediate coefficient, time and unweighted Z
+values in group and draw order. The full sample in each group is the
+prefix of that order. The SDB retains the usual total correlator.
+
+## Multilevel results at 128 modes
+
+The 40-dimensional intermediate control on 88 columns reduced the
+five-network RMS by **20.7% / 23.9%** compared with the previous
+37-column control. All 37-column runs used exactly the same full
+columns. The combined complex value of the remaining 72 networks was
+bitwise unchanged throughout.
+
+This is the 20³ × 256 rest G1g D0 diagonal, configuration 1000,
+source 32. Pairs are Δt = 0 / 1. The measured error compares a single
+seed with the deterministic projected result. The exact sampling RMS
+uses the full finite population on this gauge field. The SE uses
+only the selected samples. Times and high-water marks include both
+separations. Intermediate time is part of the reported wall time.
+
+| Run | Full columns | Intermediate k × columns | Wall (min) | Peak RSS (GiB) | Observed K₃,₃ error | K₃,₃ RMS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Prior control | 37 | — | 26.57 | 3.527 | 8.32% / 3.65% | 6.25% / 5.78% |
+| Fresh control | 37 | — | 41.83 | 3.460 | 8.32% / 3.65% | 6.25% / 5.78% |
+| Nested | 37 | 32 × 88 | 44.85 | 3.474 | 3.73% / 3.90% | 4.94% / 4.91% |
+| Nested | 32 | 32 × 88 | 36.58 | 3.559 | 2.11% / 3.15% | 5.54% / 5.59% |
+| All intermediate | 37 | 32 × 128 | 42.15 | 3.530 | 3.73% / 3.82% | 4.77% / 4.79% |
+| Larger intermediate | 37 | 40 × 88 | 42.06 | 3.544 | 4.71% / 2.35% | 4.96% / 4.40% |
+
+| Run | Full columns | Intermediate time (s) | Observed total error | Total RMS | Estimated SE relative to K₃,₃ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fresh control | 37 | — | 1.48e-07 / 3.12e-07 | 1.11e-07 / 4.95e-07 | 5.68% / 4.53% |
+| Nested | 37 | 31.35 | 6.62e-08 / 3.33e-07 | 8.77e-08 / 4.2e-07 | 4.62% / 3.73% |
+| Nested | 32 | 25.71 | 3.75e-08 / 2.69e-07 | 9.83e-08 / 4.78e-07 | 5.14% / 3.77% |
+| All intermediate | 37 | 37.88 | 6.62e-08 / 3.27e-07 | 8.46e-08 / 4.09e-07 | 4.36% / 3.64% |
+| Larger intermediate | 37 | 71.88 | 8.36e-08 / 2.01e-07 | 8.8e-08 / 3.76e-07 | 4.19% / 3.24% |
+
+The 88-column runs used intermediate group counts
+(15, 15, 12, 9, 10, 7, 7, 5) / (15, 15, 13, 13, 8, 7, 5, 4)
+plus the eight exact modes. The full columns were nested inside those
+groups. For the 37-column runs, the full tail allocations remained
+(7, 6, 4, 3, 3, 2, 2, 2) / (8, 5, 4, 4, 2, 2, 2, 2).
+
+* **Matched full work.** Dimension 32 with 88 intermediate columns
+  reduced RMS by 20.9% / 15.1%. The observed error on the second
+  slice increased slightly. At dimension 40 both observed errors
+  decreased and the second slice had the lowest RMS of the timed runs.
+* **Fewer full contractions.** At 32 full columns, RMS was
+  11.4% / 3.4% below the earlier 37-column control. The measured
+  wall time was 12.5% lower than the fresh 37-column control.
+* **Cost of sampling the middle level.** At dimension 32, evaluating
+  all 128 intermediate columns gave 4.77% / 4.79% RMS. The middle
+  step cost 37.88 seconds compared with 31.35 seconds for 88 columns
+  in the matched test. With every intermediate value available, this
+  is a control using B alone in the tail estimate. The coarse pilot
+  is still used to allocate the full columns.
+* **Shrinkage.** Changing the intermediate slope also matters.
+  With its factor held at 0.50, the population calculation at
+  dimension 32 and 88 columns gives 6.00% / 5.37% RMS. Using 0.75
+  gives 4.94% / 4.91%. Changing only the old 18-mode slope to 0.75
+  would give 5.41% / 5.94%. These comparisons use the same 37-column
+  design and require no additional random draws.
+
+The fresh control reproduced the prior export byte for byte. Its
+timing changed from 26.57 to 41.83 minutes. Load varied across the
+serial runs, so the measured times alone cannot establish a speedup
+at fixed work. Memory stayed between 3.46 and 3.56 GiB in this set.
+Settings were explored on the same two separations. The next check
+should freeze the budgets and slopes on other gauge configurations.
+The errors quantify stochastic sampling at fixed gauge field.
