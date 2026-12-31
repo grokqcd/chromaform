@@ -40,6 +40,22 @@ new fixed-source two-point basis.
 
 ## Sampling the five complete tritium networks
 
+The [stratified run](PFAFFIAN_LANG.md#stratified-sampling-without-replacement)
+evaluates the eight largest propagated weights exactly and samples
+eight groups of 15 remaining modes without replacement. On the
+20³ configuration at 128 modes, the previous 48 propagated draws
+visited 37 distinct modes. At that same work, stratification reduced
+the RMS error on the five networks from 12.81% / 10.20% to
+9.81% / 8.51% at Δt = 0 / 1. Repeat times were 925.26 s / 3.48 GiB
+for propagated 48 and 926.17 s / 3.55 GiB for stratified 37.
+The [comparison](PFAFFIAN_LANG.md#comparison-with-48-propagated-draws)
+includes the first timings, observed errors and three other budgets.
+
+[Stratified run notes](build/pfaffian/stratified-tritium/README.md) ·
+[Measurements](build/pfaffian/stratified-tritium/measurements.csv) ·
+[Variance checks](build/pfaffian/stratified-tritium/review/README.md) ·
+[Replay archive](build/pfaffian/stratified-tritium-results.tar.gz)
+
 The [Lang study](PFAFFIAN_LANG.md)
 keeps 72 contractions exact and samples one localized source mode
 in the five complete networks. Direct sampling of two baryon triples

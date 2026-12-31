@@ -16,6 +16,9 @@ analytically. These geometries and draw counts are specific to this
 test. The estimates target the deterministic **projected** contraction.
 Its D0 input defect is a separate systematic effect.
 
+For sampling without replacement, see the [stratified estimator](#stratified-sampling-without-replacement)
+and [its 128-mode results](#comparison-with-48-propagated-draws).
+
 ## Localizing the measured tensors
 
 With eigenvectors V as columns and gauge-covariant point sources Q,
@@ -222,3 +225,125 @@ The conventional Wick program was measured only through 24 modes in
 the earlier work. The 128-mode reversed Wick graph reader shared the
 projected square kernel. No speed ratio here uses the conventional
 128-mode Wick program as a denominator.
+
+## Stratified sampling without replacement
+
+Use the same localized modes, propagated weights and signed conditional
+sums X_ℓ. Sort by decreasing p_ℓ, breaking ties by lower mode number.
+Sum the leading H modes exactly. Split the remaining ranks into B
+contiguous groups as evenly as possible, giving the first groups any
+extra modes. The results below use H = 8 and B = 8, so there are 15
+modes per group. The highest weights can change with separation.
+
+Let N_h be the size of group h and P_h its sum of proposal weights.
+Reserve two draws per group to estimate the variance. Give each
+remaining draw to the unsaturated group with the largest
+
+    P_h² / [m_h (m_h + 1)],
+
+where m_h is its current allocation. Break ties in rank order.
+This greedily minimizes Σ_h P_h²/m_h. It uses P_h as a proxy for
+N_h times the within-group standard deviation. No X_ℓ is needed
+to decide which modes to contract.
+
+Shuffle each group independently and take its first m_h modes.
+The inclusion probability in a group is π_h = m_h/N_h. Each selected
+mode enters all seven squares once. With x̄_h the complex sample mean,
+
+    K̂ = Σ_{ℓ in exact prefix} X_ℓ + Σ_h N_h x̄_h
+    Ĉ = C_72 + K̂
+    SE² = Σ_h N_h (N_h − m_h) s_h² / m_h
+    s_h² = Σ_{ℓ sampled in h} |X_ℓ − x̄_h|² / (m_h − 1).
+
+The estimator is unbiased because E[1{ℓ selected}/π_h] = 1.
+The finite population factor accounts for sampling without replacement.
+A fully evaluated group has zero variance. For the exact sampling RMS,
+replace each s_h² by the variance over all N_h values with denominator
+N_h − 1, sum the variances and take the square root. This diagnostic
+uses the previously enumerated 128 contributions. The numerical driver
+only reads the usual inputs and the two basis matrices.
+
+For the matched-work run, replace the Lang block above with
+
+```xml
+<Lang>
+  <basis_dir>/path/to/basis</basis_dir>
+  <draws>37</draws>
+  <propagated>true</propagated>
+  <seed>24110395</seed>
+  <exact_modes>8</exact_modes>
+  <strata>8</strata>
+</Lang>
+```
+
+Here draws includes the exact prefix. The allowed range is
+0 ≤ H, 1 ≤ B and H + 2B ≤ draws ≤ N. Omitting both new fields
+retains the original with-replacement estimator. With stratification,
+the report field `probability` gives the proposal weight used for
+ranking and allocation. Use `inclusion` for the inverse weight in
+the sum. Each selected mode records `stratum`, `population` and
+`allocation`. Stratum zero holds the exact prefix. Selections are
+nested across budgets for fixed inputs, H, B, seed and C++ library.
+
+## Comparison with 48 propagated draws
+
+On the 20³ × 256 lattice at 128 modes, the original 48 propagated
+draws on configuration 1000 selected 37 distinct modes at each
+separation. The 37-mode stratified run matches that number of
+conditional contractions. The 48-mode stratified run evaluates 11
+more modes per separation. All 72 remaining networks were summed
+exactly. Their combined complex value matched the deterministic
+reference bit for bit at both times in every run.
+
+Pairs are Δt = 0 / 1. Each wall time and peak resident set size
+covers **both** separations in one process. Errors are relative
+complex magnitudes. The observed error compares one fixed seed with
+the deterministic projected D0 result. RMS is the exact sampling
+error averaged in quadrature over the design on this configuration.
+The repeated runs use the same seeds and reproduce the same values.
+
+| Method | Distinct | Wall (s) | Peak RSS (GiB) | Observed K₃,₃ error | K₃,₃ RMS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Propagated 48 | 37 | 913.71 | 3.509 | 13.87% / 7.19% | 12.81% / 10.20% |
+| Propagated 48 repeat | 37 | 925.26 | 3.477 | 13.87% / 7.19% | 12.81% / 10.20% |
+| Stratified 24 | 24 | 643.02 | 3.510 | 19.41% / 12.86% | 16.43% / 14.17% |
+| Stratified 32 | 32 | 790.68 | 3.507 | 13.78% / 10.40% | 11.41% / 9.48% |
+| Stratified 37 | 37 | 1257.79 | 3.422 | 10.07% / 6.18% | 9.81% / 8.51% |
+| Stratified 37 repeat | 37 | 926.17 | 3.547 | 10.07% / 6.18% | 9.81% / 8.51% |
+| Stratified 48 | 48 | 1145.02 | 3.480 | 10.27% / 3.77% | 7.72% / 6.34% |
+
+| Method | Observed total error | Total RMS | Estimated SE on K₃,₃ |
+| --- | ---: | ---: | ---: |
+| Propagated 48 | 2.46e-07 / 6.15e-07 | 2.27e-07 / 8.72e-07 | 11.42% / 11.53% |
+| Stratified 24 | 3.44e-07 / 1.1e-06 | 2.91e-07 / 1.21e-06 | 9.03% / 6.53% |
+| Stratified 32 | 2.45e-07 / 8.9e-07 | 2.02e-07 / 8.11e-07 | 8.90% / 6.54% |
+| Stratified 37 | 1.79e-07 / 5.28e-07 | 1.74e-07 / 7.28e-07 | 9.06% / 6.66% |
+| Stratified 48 | 1.82e-07 / 3.22e-07 | 1.37e-07 / 5.42e-07 | 6.39% / 4.45% |
+
+The whole-correlator error is small because the five networks together
+contribute only 1.77 and 8.55 parts per million of the total magnitude.
+The SE column uses only the sample. At small allocations this estimate
+can fluctuate appreciably. With 32 modes the observed error at Δt = 1
+went up despite the decrease in RMS. With 48 modes the observed error
+at Δt = 0 slightly exceeded the result at 37 modes.
+
+* **Same number of contracted modes.** At 37 modes the exact prefix
+  and group allocations are 8 + (7, 5, 4, 3, 3, 3, 2, 2) at both times.
+  The RMS decrease is 23.4% / 16.6% relative to propagated 48.
+  Keeping eight modes exact and sampling the remaining 29 uniformly
+  from one group of 120 gives 14.35% / 12.17% RMS. Splitting that group
+  and allocating by mass accounts for a 31.7% / 30.1% reduction
+  relative to this uniform control.
+* **Cost.** The first 37-mode run started under higher load and
+  took 20.96 min. The repeat took 15.44 min, compared with
+  15.42 min for the propagated repeat. The timings are individual
+  measurements. All the peak RSS values are close to 3.5 GiB.
+* **Budget.** Of the budgets tested, 32 is the smallest that reduces
+  the RMS on both slices relative to propagated 48. It saved
+  13.5% of the original wall time. For higher precision, 48 distinct
+  modes reduced RMS by 39.7% / 37.8% at 25.3% extra wall time.
+
+The grouping was explored on the same two separations used to measure
+its performance. A check at other source times or on held-out
+configurations is needed to assess how well the ranking transfers.
+These numbers describe sampling uncertainty at fixed gauge field.
