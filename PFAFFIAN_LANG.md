@@ -18,6 +18,8 @@ Its D0 input defect is a separate systematic effect.
 
 For sampling without replacement, see the [stratified estimator](#stratified-sampling-without-replacement)
 and [its 128-mode results](#comparison-with-48-propagated-draws).
+The [variance pilot](#estimating-the-within-group-variance) estimates
+where to spend the 37 full contractions and supplies a control variate.
 
 ## Localizing the measured tensors
 
@@ -347,3 +349,161 @@ The grouping was explored on the same two separations used to measure
 its performance. A check at other source times or on held-out
 configurations is needed to assess how well the ranking transfers.
 These numbers describe sampling uncertainty at fixed gauge field.
+
+## Estimating the within-group variance
+
+For fixed groups, the exact sampling variance of the sum of five
+complete networks is
+
+    Var(K̂) = Σ_h N_h² S_h² / m_h − Σ_h N_h S_h².
+
+Here S_h² is the finite-population variance of the complex conditional
+sums X_ℓ in group h, with divisor N_h − 1. An additional draw reduces
+the variance by N_h² S_h² / [m_h (m_h + 1)]. Greedy allocation is
+optimal for equal draw costs because successive reductions decrease.
+The challenge is estimating S_h² before selecting the full contractions.
+
+The original 37-mode run sampled just two to seven modes per group.
+Transferring its estimated variances to the opposite separation gave
+10.71% / 9.53% RMS on the five networks. Both exceed the original
+9.81% / 8.51%. We therefore used a deterministic pilot on the target
+slice. It uses the same baryons, light perambulators and localized
+basis as the measurement.
+
+### A smaller contraction for every mode
+
+For each source mode ℓ compute a pilot value Y_ℓ with dimension k.
+
+1. Keep ℓ and the k − 1 other source modes i with largest
+   Σ_j |F[i,j,ℓ]|². F is already available from the propagated proposal.
+2. For that source set J, keep the k sink modes a with largest
+   Σ_{j in J, σ} |P_σ[a,j]|². The sum includes all four spin blocks.
+3. Restrict the two baryon tensors on all three legs, restrict each
+   perambulator to those sink rows and source columns, and evaluate
+   the same seven squares for the one retained column ℓ. All 171
+   spin words and their signs enter the pilot.
+
+For each group, estimate its variance from all its Y values, then form
+
+    A_h = N_h² S_h²(Y)
+    w_h = ½ A_h / Σ_j A_j + ½ P_h² / Σ_j P_j².
+
+P_h is the original proposal mass. The blend regularizes the pilot
+against loss of information from the restriction. If the pilot is
+constant within each group, revert to the mass rule. Reserve two draws
+per group and assign each remaining draw by w_h / [m_h (m_h + 1)].
+This is a model for allocation only. The eight exact modes and all
+randomly selected X values use the full dimension of 128.
+
+### Reusing the pilot as a control variate
+
+The pilot is available for every mode. Its known sum can reduce the
+variance further. Fit a complex coefficient using only the exact
+prefix E, shrinking the through-origin least-squares slope by half.
+
+    β = ½ Σ_{ℓ in E} X_ℓ conj(Y_ℓ) / Σ_{ℓ in E} |Y_ℓ|²
+    R_ℓ = X_ℓ − β Y_ℓ
+    K̂ = Σ_{ℓ in E} X_ℓ + Σ_h [β Σ_{ℓ in h} Y_ℓ + N_h mean_sample(R)_h].
+
+If the denominator vanishes use β = 0. The fit and the allocations
+are independent of the random tail selections. Conditional on the
+input tensors, each expanded residual mean is unbiased for its group
+sum. The pilot contribution cancels in expectation. The standard
+error formula above now uses the sample variance of R in each group.
+Sampling the 72 other networks is unnecessary. They remain exact.
+
+### Running the variance pilot
+
+Use the earlier tritium command with the following Lang block.
+With the control disabled this isolates the effect of allocation.
+
+```xml
+<Lang>
+  <basis_dir>/path/to/basis</basis_dir>
+  <draws>37</draws>
+  <propagated>true</propagated>
+  <seed>24110395</seed>
+  <exact_modes>8</exact_modes>
+  <strata>8</strata>
+  <pilot_modes>18</pilot_modes>
+  <pilot_control>false</pilot_control>
+</Lang>
+```
+
+Set `pilot_control` to true to reuse the same pilot and full selections
+in the residual estimator. Omit both pilot fields for the original
+mass allocation. A pilot requires propagated stratification and
+3 ≤ k < N. The control requires a nonempty exact prefix. The report
+contains the pilot values, their within-group variances, the fitted
+coefficient, and combined proposal and pilot time. The unweighted
+selected values remain full X_ℓ. A census sums X directly.
+
+## Comparison with 37 stratified modes
+
+On the 20³ × 256 configuration 1000 at 128 modes, the variance
+allocation reduced sampling RMS by **0.30% / 4.49%**. Reusing the
+same pilot as a control variate gave a combined reduction of
+**36.26% / 32.01%**. Both comparisons use the original allocation
+by group mass as the baseline. Only the five complete networks were
+sampled. The combined value of the other 72 was bitwise unchanged.
+
+Each pair is Δt = 0 / 1. Times and peak resident memory cover both
+separations together. All runs use seed 24110395 + Δt. Observed errors
+are relative complex magnitudes for those draws. RMS uses all 128
+conditional values in the previously enumerated population. The SE
+uses the sample alone. The common reference is the projected D0 result.
+
+| Method | Time (min) | Peak RSS (GiB) | Proposal + pilot (s) | Observed K₃,₃ error | K₃,₃ RMS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier mass 37 | 20.96 | 3.422 | — | 10.07% / 6.18% | 9.81% / 8.51% |
+| Earlier mass 37 repeat | 15.44 | 3.547 | — | 10.07% / 6.18% | 9.81% / 8.51% |
+| Fresh mass 37 | 36.94 | 3.519 | — | 10.07% / 6.18% | 9.81% / 8.51% |
+| Variance 37 | 41.58 | 3.520 | 5.20 | 12.69% / 2.93% | 9.78% / 8.12% |
+| Variance 37 repeat | 37.58 | 3.423 | 4.40 | 12.69% / 2.93% | 9.78% / 8.12% |
+| Variance + control 37 | 26.57 | 3.527 | 4.05 | 8.32% / 3.65% | 6.25% / 5.78% |
+| Variance + control 32 | 22.12 | 3.483 | 3.88 | 8.83% / 5.72% | 7.12% / 6.60% |
+
+| Method | Observed total error | Total RMS | Estimated SE relative to K₃,₃ |
+| --- | ---: | ---: | ---: |
+| Mass 37 | 1.79e-07 / 5.28e-07 | 1.74e-07 / 7.28e-07 | 9.06% / 6.66% |
+| Variance 37 | 2.25e-07 / 2.5e-07 | 1.74e-07 / 6.95e-07 | 8.80% / 6.24% |
+| Variance + control 37 | 1.48e-07 / 3.12e-07 | 1.11e-07 / 4.95e-07 | 5.68% / 4.53% |
+| Variance + control 32 | 1.57e-07 / 4.9e-07 | 1.26e-07 / 5.65e-07 | 6.34% / 5.08% |
+
+The exact prefix still has eight modes. The baseline took
+(7, 5, 4, 3, 3, 3, 2, 2) from the eight groups at both separations.
+At 37 full modes the pilot moved one draw at Δt = 0 and two at Δt = 1.
+
+| Δt | Variance allocation after the prefix | Best possible allocation using every X | Best possible RMS |
+| ---: | --- | --- | ---: |
+| 0 | 7, 6, 4, 3, 3, 2, 2, 2 | 7, 6, 4, 2, 3, 3, 2, 2 | 9.68% |
+| 1 | 8, 5, 4, 4, 2, 2, 2, 2 | 8, 4, 4, 5, 2, 2, 2, 2 | 8.02% |
+
+The last two columns are bounds for the original estimator with these
+groups and at least two per group. Only the diagnostic calculation
+sees all X. The original allocation was already close to optimal.
+Changing the allocation alone made the observed error larger at Δt = 0,
+even as RMS fell slightly.
+
+The control changes the variance of what is sampled. At 37 full
+modes the fitted β was 2.304 − 0.084i / 6.188 − 1.449i. Applying
+that same control to the original mass allocation would give
+6.26% / 5.88% RMS, from the population calculation. With the pilot
+allocation it gave 6.25% / 5.78%. Most of the improvement comes from
+the control. With 32 full contractions the control still beat the
+original 37-mode estimator on both observed and RMS error.
+
+The 37-mode pilot runs used the same full columns with and without
+the control. Both computed 128 additional 18-mode pilots per separation.
+Their timing difference is too large to attribute to the scalar
+control calculation. System load varied, and the first variance run
+overlapped a rebuild. The original baseline exports were reproduced
+byte for byte despite the wide spread in wall times. Combined proposal
+and pilot time was 3.88–5.20 s per run. Peak RSS stayed near 3.5 GiB.
+These timings do not establish a speedup at fixed work.
+
+The pilot dimension, rankings and shrinkage were explored on these
+two separations. The variance check enumerated 68,272 within-group
+subsets across three designs and verified unbiasedness and the
+variance formula to rounding precision for the fixed choices.
+Hold these choices fixed when testing other configurations.

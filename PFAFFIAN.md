@@ -40,6 +40,19 @@ new fixed-source two-point basis.
 
 ## Sampling the five complete tritium networks
 
+The [within-group variance pilot](PFAFFIAN_LANG.md#estimating-the-within-group-variance)
+uses a small 18-mode calculation at each source column. At 37 full
+columns, reallocating draws reduced the five-network RMS from
+9.81% / 8.51% to 9.78% / 8.12% at Δt = 0 / 1. Reusing the pilot
+as a control variate reduced it to **6.25% / 5.78%**. The other 72
+networks stayed exact. [Timings and errors](PFAFFIAN_LANG.md#comparison-with-37-stratified-modes)
+include the earlier 37-mode results and the new same-build baseline.
+
+[Variance run notes](build/pfaffian/variance-tritium/README.md) ·
+[Measurements](build/pfaffian/variance-tritium/measurements.csv) ·
+[Independent audit](build/pfaffian/variance-tritium/verify/README.md) ·
+[Replay archive](build/pfaffian/variance-tritium-results.tar.gz)
+
 The [stratified run](PFAFFIAN_LANG.md#stratified-sampling-without-replacement)
 evaluates the eight largest propagated weights exactly and samples
 eight groups of 15 remaining modes without replacement. On the
