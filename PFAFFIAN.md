@@ -40,9 +40,19 @@ new fixed-source two-point basis.
 
 ## Moving to spectroscopy volumes
 
+The new [bounded recurrence](src/redstar-devel-pfaffian/docs/pfaffian_baryons.md#memory-bounded-baryon-contractions)
+reduced peak RSS to 8.13 GiB for NN and 9.29 GiB for Nππ at 384 modes.
+The [complete comparison](PFAFFIAN_PRODUCTION.md#measured-bounded-contractions-on-860)
+includes time and memory for three ordinary runs, the numerical checks
+and the scope of the workspace limit.
+
+[Run notes](build/pfaffian/bounded-860/README.md) ·
+[Comparisons](build/pfaffian/bounded-860/validation/comparisons.csv) ·
+[Replay archive](build/pfaffian/bounded-860-results.tar.gz)
+
 The [860 measurements and 865 estimates](PFAFFIAN_PRODUCTION.md)
 cover one deuteron-channel NN and one Nππ rest diagonal on configuration
-1000a. At 384 modes the two samples took 4.62 and 26.57 minutes with
+1000a. In the original 384-mode runs the two samples took 4.62 and 26.57 minutes with
 peaks of 15.51 and 15.25 GiB. The note separates measured contractions
 from the 640-mode work and memory projections for 865.
 

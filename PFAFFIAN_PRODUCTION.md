@@ -43,6 +43,56 @@ in 1,179,648 entries using BLAS, with a separate scalar spot check within
 3.73 × 10⁻¹⁸ absolute. These are contraction and input checks. Extracting
 energies or judging signal quality needs a fit window and an ensemble.
 
+## Measured bounded contractions on 860
+
+These are the same two all-rest D0 diagonals, configuration 1000a,
+source 32, Δt = 0 and 1, with all 384 modes and identical inputs. The
+bounded and ordinary evaluations used the same coefficients, key and
+perambulator records. Measurements cover numerical planning, input and
+output in one fresh Redstar child per channel. Chroma preparation,
+map construction and text export are separate. The serial runs used
+one OpenMP thread and an Accelerate thread limit of four.
+
+| Channel | Run in time order | Wall (min) | Peak RSS (GiB) |
+| --- | --- | ---: | ---: |
+| NN | Original archive | 4.62 | 15.51 |
+| NN | Ordinary, first rerun | 12.62 | 10.56 |
+| NN | **Bounded** | **7.63** | **8.13** |
+| NN | Ordinary, later repeat | 6.86 | 15.76 |
+| Nππ | Original archive | 26.57 | 15.25 |
+| Nππ | Ordinary, first rerun | 45.10 | 15.26 |
+| Nππ | **Bounded** | **42.35** | **9.29** |
+| Nππ | Ordinary, later repeat | 39.23 | 15.50 |
+
+The ordinary reruns used a saved copy of the original executable.
+Each reproduced the corresponding archived numerical export byte for
+byte. The first reruns experienced changing machine load. The later
+repeat was closest in load to the bounded jobs and used the same
+input and thread settings. Compared with that repeat, bounded NN saved
+**48.4%** in peak RSS and took **11.3%** longer. Nππ saved **40.0%** and
+took **7.9%** longer. Compared with the archive, peak RSS fell by 47.6%
+and 39.1%. The run-to-run variation makes precise timing ratios uncertain.
+
+| Channel | Maximum relative error vs ordinary, 384 | Maximum relative error vs Wick, 16 | Dense temporary bound, 384 |
+| --- | ---: | ---: | ---: |
+| NN | 3.68 × 10⁻¹⁵ | 4.31 × 10⁻¹⁵ | 974.25 MiB |
+| Nππ | 1.13 × 10⁻¹⁴ | 2.35 × 10⁻¹⁵ | 1,622.25 MiB |
+
+The default 2,048 MiB workspace and width 64 were used at 384 modes.
+The small check used width 5 to exercise the final partial panel. At 384
+the references are the prior exact ordered recurrence. Conventional Wick
+was checked at 16 modes only. All keys agreed, with 140 and 838 logical
+spin products per separation as before. Numerical differences arise at
+roundoff scale with the changed summation order.
+
+The budget covers contraction temporaries only. Even the 16-mode tests
+reached 5.80 and 5.86 GiB while reading 384-mode records. Future work
+should reduce record buffering and stream the retained meson paths.
+For the same Nππ plan at 640 modes the 33 path sums and four heads alone
+would need 3,700 MiB at their peak. That exceeds the default budget.
+The earlier 865 estimates describe the original implementation. The
+bounded path has only been timed on the 860 inputs here.
+
 ## A first 865 budget
 
 For 48³ × 512 at 172 MeV with 640 modes, the following numbers are
