@@ -40,7 +40,17 @@ new fixed-source two-point basis.
 
 ## Moving to spectroscopy volumes
 
-The new [bounded recurrence](src/redstar-devel-pfaffian/docs/pfaffian_baryons.md#memory-bounded-baryon-contractions)
+The [streaming driver](src/redstar-devel-pfaffian/docs/pfaffian_baryons.md#streaming-records-and-meson-paths)
+reproduced both 384-mode bounded databases byte for byte. Peak RSS
+fell from 7.87 to 4.09 GiB for NN and from 6.67 to 3.57 GiB for Nππ
+in the fresh runs. See the [measurements and 640-mode workspace estimates](PFAFFIAN_PRODUCTION.md#streaming-measurements-on-860)
+for the timing spread and the limits of this test.
+
+[Run notes](build/pfaffian/stream-860/README.md) ·
+[Comparisons](build/pfaffian/stream-860/validation/comparisons.csv) ·
+[Replay archive](build/pfaffian/stream-860-results.tar.gz)
+
+The earlier [bounded recurrence](src/redstar-devel-pfaffian/docs/pfaffian_baryons.md#memory-bounded-baryon-contractions)
 reduced peak RSS to 8.13 GiB for NN and 9.29 GiB for Nππ at 384 modes.
 The [complete comparison](PFAFFIAN_PRODUCTION.md#measured-bounded-contractions-on-860)
 includes time and memory for three ordinary runs, the numerical checks

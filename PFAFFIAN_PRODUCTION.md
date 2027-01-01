@@ -85,13 +85,71 @@ was checked at 16 modes only. All keys agreed, with 140 and 838 logical
 spin products per separation as before. Numerical differences arise at
 roundoff scale with the changed summation order.
 
-The budget covers contraction temporaries only. Even the 16-mode tests
-reached 5.80 and 5.86 GiB while reading 384-mode records. Future work
-should reduce record buffering and stream the retained meson paths.
-For the same Nππ plan at 640 modes the 33 path sums and four heads alone
-would need 3,700 MiB at their peak. That exceeds the default budget.
-The earlier 865 estimates describe the original implementation. The
-bounded path has only been timed on the 860 inputs here.
+## Streaming measurements on 860
+
+Both **complete output databases** matched their memory-bounded references
+byte for byte, including the keys and both complex samples. This holds for
+the archived and fresh 384-mode results and for the archived 16-mode
+bounded tests. NN and Nππ each used one all-rest diagonal on 1000a,
+source 32, origin 176 and separations 0 and 1. Nππ has two pions at each
+endpoint. No new solves, elemental preparation or map generation were
+needed.
+
+| Channel | 384-mode run | Wall (min) | Peak RSS (GiB) | Dense workspace (MiB) |
+| --- | --- | ---: | ---: | ---: |
+| NN | Archived bounded | 7.63 | 8.13 | 974.25 |
+| NN | Fresh bounded | 11.34 | 7.87 | 974.25 |
+| NN | **Streaming** | **11.76** | **4.09** | **974.25** |
+| Nππ | Archived bounded | 42.35 | 9.29 | 1,622.25 |
+| Nππ | Fresh bounded | 70.69 | 6.67 | 1,622.25 |
+| Nππ | **Streaming** | **66.48** | **3.57** | **596.25** |
+
+Relative to the fresh bounded runs, peak RSS fell by **3.78 GiB (48.0%)**
+for NN and **3.10 GiB (46.4%)** for Nππ. Wall time changed by +3.7%
+and −5.9%, respectively. Relative to the archive, peak RSS fell by 49.7%
+and 61.6% while wall time increased by 54.1% and 57.0%. The same bounded
+executable took 49% and 67% longer on the rerun. With one process per
+measurement and varying machine load, the data support a memory saving.
+They do not establish a speedup.
+
+The new driver flag is `--stream-baryons`. The reference used
+`--bounded-baryons` with a saved copy of the previous executable. Both
+used identical XML, 64-mode panels, one OpenMP thread, an Accelerate thread
+limit of four and no elemental prefetch. The runs were sequential. Wall
+time includes initialization, I/O, planning, both samples and output.
+Peak RSS comes from wait4 for the Redstar child. Export is separate.
+
+NN has no meson paths. Its recurrence budget and 140 spin products per
+separation are unchanged. The reader streams each D0 cube directly into
+the provider and decodes propagators one spin record at a time. For Nππ
+the traversal also closes five loops and saves only 72 dense mode blocks
+across 18 terminal paths. This removes 1,026 MiB of planned temporaries
+without repeating products. The 838 spin products per separation remain.
+The actual process peak includes input tensors and allocations outside
+the workspace, so these savings need not add linearly.
+
+The 16-mode tests consumed the complete 384-mode records for checksum
+validation. Streaming peaked at 62.7 MiB for NN and 64.2 MiB for Nππ,
+down from 5.80 and 5.86 GiB. The corresponding wall times increased from
+12.49 to 14.87 s and from 12.82 to 16.03 s. Maximum relative differences
+from the archived conventional Wick samples were 4.31 × 10⁻¹⁵ and
+2.35 × 10⁻¹⁵. There was no 384-mode Wick evaluation. With a separate
+1 MiB workspace limit Nππ used 800 KiB at width 16, where the previous
+planner rejected the request. Its largest relative difference from the
+width-five result was 3.92 × 10⁻¹⁶. NN selected width five and used 1 MiB.
+
+### Implication for the same diagonals at 640 modes
+
+For the same Nππ spin plan each dense mode block would occupy 6.25 MiB.
+The 72 blocks and eight full matrices during construction would use
+1,250 MiB. The direct reductions at width 64 would use 1,656.25 MiB,
+within the 2,048 MiB default. Previously, the 33 full paths and four heads
+alone required 3,700 MiB. With the same four reduction matrices and eleven
+pending exchanges, NN would fit at width 28 with 2,031.25 MiB of dense
+temporaries. These are workspace estimates. Two endpoint cubes alone add
+7.81 GiB and the propagators, endpoint mesons and other allocations also
+contribute. A larger basis may require many more live exchanges. The
+640-mode record size and the process peak still need a real 865 test.
 
 ## A first 865 budget
 
@@ -118,7 +176,7 @@ diagonal retained just 11 matrices. The last column scales the Kanoni
 schedule at fixed concurrency. It excludes all other allocations. Operator
 selection and the order of contractions matter as much as the mode count.
 
-Scaling the measured 384-mode process times by (640/384)⁴ gives about
+Scaling the original untiled 384-mode process times by (640/384)⁴ gives about
 **36 min for NN and 3.42 h for Nππ** for the same two samples on this CPU
 at unchanged effective throughput. Scaling their peaks by (640/384)³ gives
 72 and 71 GiB. These are planning scales with substantial uncertainty.
@@ -178,12 +236,10 @@ signal falls. Carrying over the measured RMS would be unjustified.
    mode prefix against Wick and a full-size subset against an independent
    schedule. Check phases, normalization, conjugate time orientation and
    wrap signs. Mode counts alone do not fix the physical smearing radius.
-2. **Bound peak memory before expanding the basis.** Keep the exact flavor
-   and spin reductions. Schedule key blocks against a byte budget, close
-   traces directly and evict exchange products on last use. Stream the free
-   tensor leg in panels and avoid duplicating a spatial cube for every spin
-   copy. At N = 640 two width-32 panels need 400 MiB together, compared
-   with 7.81 GiB for two full cubes. This saves only those buffers.
+2. **Bound peak memory as the basis grows.** Measure the exchange
+   lifetimes and spin demand on the larger map. Schedule key blocks against
+   a byte budget and track the provider's cubes separately from the dense
+   workspace. Check a larger time window for cache growth.
    For Chroma and SUPERBBLAS, prototype the tiled GEMMs first and compare
    with the CPU reference including transfer costs. Distribute independent
    time slices and key blocks before splitting one GEMM across devices.
