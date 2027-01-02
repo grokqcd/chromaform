@@ -1,6 +1,6 @@
 # From 860 to 865 with baryons
 
-**Start with the deuteron channel and Nππ together.** On 860, the all-rest
+**Both channels now have 2 × 2 results.** See the [moving nucleons and off-diagonal measurements](#moving-nucleons-and-off-diagonal-correlators-on-860). On 860, the all-rest
 NN diagonal was the cheaper test at both mode counts. At 384 modes it used
 140 fourth-order spin products per separation, compared with 838 for Nππ.
 The three-nucleon problem has a different limiting cost.
@@ -151,6 +151,102 @@ temporaries. These are workspace estimates. Two endpoint cubes alone add
 contribute. A larger basis may require many more live exchanges. The
 640-mode record size and the process peak still need a real 865 test.
 
+## Moving nucleons and off-diagonal correlators on 860
+
+We computed two separate 2 × 2 matrices on 1000a, using source 32,
+origin 176 and separations 0 and 1. Both have total momentum zero.
+R denotes the original rest operator. M includes a moving nucleon with
+one unit of lattice momentum. Rows are sinks and columns are sources.
+We evaluated RR, RM, MR and MM independently. No conjugation or averaging
+between the two mixed entries was imposed.
+
+| Channel | Rest operator R | Moving operator M |
+| --- | --- | --- |
+| NN, I = 0, T1p row 1 | N(0) N(0), embedding 1 | N(p) N(−p), embedding 2 |
+| Nππ, I = 1/2, G1g row 1 | π(0) π(0) N(0) | π(p) π(0) N(−p), Iππ = 0 |
+
+The CG projection selects ±x and ±y for this NN embedding and all six
+signed unit axes for Nππ. Both use the complete projected operator.
+We chose the smaller of the two tested moving NN couplings and kept
+the pion pair in the same isospin channel as the original rest operator.
+All operators use D0 spatial elementals and zero quark phasing.
+
+### Full 384-mode costs
+
+| Channel | Basis | Time for both separations | Peak RSS | Planned scratch | Fourth-order products per separation |
+| --- | --- | ---: | ---: | ---: | ---: |
+| NN | R only | 29.59 s | 3.90 GiB | 443.25 MiB | 12 |
+| NN | R and M | 10 min 53 s | 14.19 GiB | 3,809.25 MiB | 286 |
+| Nππ | R only | 2 min 50 s | 4.08 GiB | 452.25 MiB | 132 |
+| Nππ | R and M | 3 h 51 min 41 s | 30.49 GiB | 16,434 MiB | 12,203 |
+
+All four measurements used the new shared D0 calculation, 64-mode
+panels, one OpenMP thread, a four-thread Accelerate limit and no
+elemental prefetch. Each is a single fresh process on the same Mac.
+Wall time includes planning, input, both samples and writing the SDB.
+Peak RSS is the child high-water mark from wait4. Graph compilation,
+elemental preparation and export are separate. One observation per run
+cannot quantify timing variation.
+
+The RR entries agreed exactly with the fresh single-operator controls.
+The largest fractional changes from the previous ordered streaming
+diagonals were 3.51 × 10⁻¹⁶ for NN and 2.39 × 10⁻¹⁵ for Nππ. The moving
+and mixed entries at 384 modes have no separate Wick reference.
+
+### Wick checks at 16 modes
+
+All three calculations used exact 16-mode prefixes of the same spatial
+records and the first 16 modes of the original light perambulators.
+Materializing the small input databases once keeps the comparison from
+being dominated by decoding the 384-mode D0 cubes. The earlier prefix
+tests timed that decoding in each job. The NN Wick run used metanodes.
+The Nππ run used ordinary Wick, as for the original rest test.
+
+| Channel | Four-entry calculation | Wall (s) | Peak RSS (GiB) | Largest relative difference from Wick |
+| --- | --- | ---: | ---: | ---: |
+| NN | Wick | 3.690 | 0.664 | reference |
+| NN | Ordered streaming | 0.846 | 0.064 | 4.15 × 10⁻¹⁵ |
+| NN | Shared D0 | 0.580 | 0.061 | 3.82 × 10⁻¹⁵ |
+| Nππ | Wick | 175.758 | 7.149 | reference |
+| Nππ | Ordered streaming | 20.261 | 0.130 | 1.95 × 10⁻¹⁴ |
+| Nππ | Shared D0 | 1.881 | 0.158 | 1.29 × 10⁻¹⁴ |
+
+The test matches the complete SUNClass key to the requested NPoint,
+then compares each finite, nonzero complex value using |C − W| / |W|.
+The maxima cover eight samples per channel. The shared and ordered
+calculations differed by at most 7.78 × 10⁻¹⁶ for NN and 1.59 × 10⁻¹⁴
+for Nππ. The additional Nππ bookkeeping raised peak memory slightly
+relative to the ordered version at this small mode count.
+
+### Where the memory goes
+
+NN kept 221 distinct two-line mode blocks and at most 91 open exchanges.
+Nππ retained 6,792 dense spin blocks across 2,457 active paths and
+closed 317 loops. Those blocks alone occupy 15,282 MiB at 384 modes.
+A common next step is to process groups of source and sink momenta,
+release expired blocks and measure the price of regenerating shared
+paths. The 16,434 MiB figure includes the temporary path heads and
+traversal buffers. The provider's spatial cubes are separate.
+
+At 640 modes this same Nππ schedule would need about 44.6 GiB of
+temporary storage and another 54.7 GiB for fourteen full spatial
+cubes. That is already about 99 GiB before propagators and other
+allocations. The earlier 2 GiB projections apply to the rest diagonals
+only. There has been no 865 run.
+
+### Preparing the moving records
+
+Chroma generated the six nonzero momenta at storage times 208 and 209
+from the first 384 saved eigenvectors. The existing zero-momentum SDBs
+were reused. The two SUPERB measurements together took 42.23 minutes
+and peaked at 38.33 GiB. These are one-time input costs. Both sets
+of keys used sorted momentum lists because the legacy baryon writer
+iterates over a sorted set and labels the output from the supplied list.
+Independent sums with exp(+2πi p·x/32) from the raw MOD data checked
+eight entries per momentum and time for each type, 112 per type in
+total. Maximum absolute differences were 1.81 × 10⁻¹⁷ for baryons and
+7.40 × 10⁻¹⁴ for mesons, rounded up.
+
 ## A first 865 budget
 
 For 48³ × 512 at 172 MeV with 640 modes, the following numbers are
@@ -230,8 +326,8 @@ signal falls. Carrying over the measured RMS would be unjustified.
 ## Order of experiments
 
 1. **Test spectroscopy separations on 860.** Use the available source-32
-   forward window and diagonal records. Add a moving NN pair, a second
-   Nππ operator and their allowed off-diagonals within each channel.
+   forward window and diagonal records. Extend the two measured 2 × 2 matrices
+   to later times and more configurations.
    Compare both mode prefixes over several configurations. Validate a small
    mode prefix against Wick and a full-size subset against an independent
    schedule. Check phases, normalization, conjugate time orientation and

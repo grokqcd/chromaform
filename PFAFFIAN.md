@@ -40,6 +40,18 @@ new fixed-source two-point basis.
 
 ## Moving to spectroscopy volumes
 
+The [860 moving-basis study](PFAFFIAN_PRODUCTION.md#moving-nucleons-and-off-diagonal-correlators-on-860)
+covers both orientations and both diagonals of NN and Nππ at zero total
+momentum. The [D0 option and portable inputs](src/redstar-devel-pfaffian/docs/pfaffian_baryons.md#sharing-d0-contractions-across-moving-operators)
+gave a 10 min 53 s NN run at 14.19 GiB and a 3 h 51 min 41 s Nππ run
+at 30.49 GiB. The 16-mode comparisons to Wick agreed within 1.29 × 10⁻¹⁴
+over all sixteen complex samples.
+
+[Run notes](build/pfaffian/moving-860/README.md) ·
+[Matrices](build/pfaffian/moving-860/matrices.csv) ·
+[Comparisons](build/pfaffian/moving-860/comparisons.csv) ·
+[Replay archive](build/pfaffian/moving-860-results.tar.gz)
+
 The [streaming driver](src/redstar-devel-pfaffian/docs/pfaffian_baryons.md#streaming-records-and-meson-paths)
 reproduced both 384-mode bounded databases byte for byte. Peak RSS
 fell from 7.87 to 4.09 GiB for NN and from 6.67 to 3.57 GiB for Nππ
